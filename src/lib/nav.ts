@@ -18,26 +18,26 @@ export const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
     title: "Sales",
     items: [
       { href: "/leads", label: "nav.leads", icon: "Users", module: "leads", ready: true },
-      { href: "/surveys", label: "nav.surveys", icon: "ClipboardList", module: "survey" },
-      { href: "/quotations", label: "nav.quotations", icon: "FileText", module: "quotation" },
+      { href: "/surveys", label: "nav.surveys", icon: "ClipboardList", module: "survey", ready: true },
+      { href: "/quotations", label: "nav.quotations", icon: "FileText", module: "quotation", ready: true },
     ],
   },
   {
     title: "Execution",
     items: [
-      { href: "/projects", label: "nav.projects", icon: "SunMedium", module: "projects" },
-      { href: "/purchase", label: "nav.procurement", icon: "ShoppingCart", module: "procurement" },
-      { href: "/vendors", label: "nav.vendors", icon: "Building2", module: "procurement" },
-      { href: "/site-material", label: "nav.grn", icon: "PackageCheck", module: "grn" },
-      { href: "/subsidy", label: "nav.subsidy", icon: "Landmark", module: "subsidy" },
+      { href: "/projects", label: "nav.projects", icon: "SunMedium", module: "projects", ready: true },
+      { href: "/purchase", label: "nav.procurement", icon: "ShoppingCart", module: "procurement", ready: true },
+      { href: "/vendors", label: "nav.vendors", icon: "Building2", module: "procurement", ready: true },
+      { href: "/site-material", label: "nav.grn", icon: "PackageCheck", module: "grn", ready: true },
+      { href: "/subsidy", label: "nav.subsidy", icon: "Landmark", module: "subsidy", ready: true },
     ],
   },
   {
     title: "Money",
     items: [
-      { href: "/payments", label: "nav.payments", icon: "IndianRupee", module: "payments" },
-      { href: "/vendor-bills", label: "nav.vendorBills", icon: "Receipt", module: "vendor_bills" },
-      { href: "/reports", label: "nav.reports", icon: "BarChart3", module: "reports" },
+      { href: "/payments", label: "nav.payments", icon: "IndianRupee", module: "payments", ready: true },
+      { href: "/vendor-bills", label: "nav.vendorBills", icon: "Receipt", module: "vendor_bills", ready: true },
+      { href: "/reports", label: "nav.reports", icon: "BarChart3", module: "reports", ready: true },
     ],
   },
   {
@@ -45,7 +45,7 @@ export const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
     items: [
       { href: "/settings/users", label: "nav.users", icon: "UserCog", adminOnly: true, ready: true },
       { href: "/settings/roles", label: "nav.roles", icon: "ShieldCheck", adminOnly: true, ready: true },
-      { href: "/settings", label: "nav.settings", icon: "Settings", module: "settings" },
+      { href: "/settings", label: "nav.settings", icon: "Settings", module: "settings", ready: true },
     ],
   },
 ];

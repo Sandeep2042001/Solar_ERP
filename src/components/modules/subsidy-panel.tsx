@@ -6,7 +6,7 @@ import { can, getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { signedUrls } from "@/lib/files";
 import { getSetting } from "@/lib/masters";
-import { formatDate, formatINR } from "@/lib/format";
+import { formatDate, formatINR, nowMs } from "@/lib/format";
 import { pill, SUBSIDY_STAGE } from "@/lib/status";
 import { saveCreditProof, saveSubsidy } from "@/app/(app)/subsidy/actions";
 import { DocumentsTab } from "@/app/(app)/projects/[id]/documents-tab";
@@ -33,7 +33,7 @@ export async function SubsidyPanel({ projectId, back }: { projectId: string; bac
   if (!s) return <p className="card p-6 text-subtle">No subsidy record for this project.</p>;
   const canEdit = can(user, "subsidy", "edit");
   const st = pill(SUBSIDY_STAGE, s.stage);
-  const days = Math.floor((Date.now() - new Date(s.stage_changed_at).getTime()) / 86400000);
+  const days = Math.floor((nowMs() - new Date(s.stage_changed_at).getTime()) / 86400000);
   const stuck = !["credited", "not_applicable", "rejected", "net_metering_done"].includes(s.stage) && days > stuckDays;
   const idx = ORDER.indexOf(s.stage);
   const urls = await signedUrls([s.credit_proof_path]);

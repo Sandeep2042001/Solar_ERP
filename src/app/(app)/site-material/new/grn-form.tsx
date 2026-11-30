@@ -18,7 +18,7 @@ export function GrnForm({ poId, projectId, lines }: { poId: string; projectId?: 
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
-  const [date, setDate] = useState(new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10));
   const [challanNo, setChallanNo] = useState("");
   const [challanDate, setChallanDate] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
@@ -31,6 +31,7 @@ export function GrnForm({ poId, projectId, lines }: { poId: string; projectId?: 
     const raw = localStorage.getItem(key);
     if (raw) {
       const d = JSON.parse(raw);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restore an offline draft once on mount
       setQty(d.qty ?? {});
       setSerials(d.serials ?? {});
       setChallanNo(d.challanNo ?? "");
@@ -179,6 +180,7 @@ function Scanner({ onCode, onClose }: { onCode: (c: string) => void; onClose: ()
     let timer: ReturnType<typeof setInterval>;
     const Detector = (window as unknown as { BarcodeDetector?: new (o?: unknown) => BarcodeDetectorLike }).BarcodeDetector;
     if (!Detector) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- browser capability is only known after mount
       setMsg("Barcode scanning is not supported in this browser. Use a scanner app or type / paste the serials.");
       return;
     }

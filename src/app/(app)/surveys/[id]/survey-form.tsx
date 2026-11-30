@@ -54,6 +54,7 @@ export function SurveyForm({
         const el = form.current.elements.namedItem(k) as HTMLInputElement | null;
         if (el && "value" in el) el.value = v;
       }
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restore an offline draft once on mount
       if (data.avg_monthly_units) setUnits(data.avg_monthly_units);
       setDraftRestored(true);
     }

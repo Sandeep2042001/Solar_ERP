@@ -6,6 +6,7 @@ import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getSetting } from "@/lib/masters";
 import { formatDate, formatINR } from "@/lib/format";
+import { nowMs } from "@/lib/format";
 import { pill, SUBSIDY_STAGE } from "@/lib/status";
 
 export const metadata: Metadata = { title: "Subsidy & DISCOM" };
@@ -27,7 +28,7 @@ export default async function SubsidyListPage({ searchParams }: PageProps<"/subs
     .from("subsidies")
     .select("id, project_id, stage, stage_changed_at, expected_amount, credited_amount, application_no, wcr_date, so_date, net_meter_install_date, project:projects(project_code, status, commissioning_date, customer:customers(name, mobile))")
     .order("stage_changed_at");
-  const now = Date.now();
+  const now = nowMs();
   let rows = ((data ?? []) as unknown as Row[]).map((r) => {
     const days = Math.floor((now - new Date(r.stage_changed_at).getTime()) / 86400000);
     const stuck = !["credited", "not_applicable", "rejected", "net_metering_done"].includes(r.stage) && days > stuckDays;

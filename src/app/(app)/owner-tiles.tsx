@@ -3,13 +3,14 @@ import { can, type CurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getSetting } from "@/lib/masters";
 import { formatINRShort, formatNumber, todayIST } from "@/lib/format";
+import { nowMs } from "@/lib/format";
 
 /** Owner dashboard (spec 14). Every tile opens the filtered list behind it. */
 export async function OwnerTiles({ user }: { user: CurrentUser }) {
   const supabase = await createClient();
   const today = todayIST();
   const month = today.slice(0, 7);
-  const weekEnd = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  const weekEnd = new Date(nowMs() + 7 * 86400000).toISOString().slice(0, 10);
   const [proj, rec, bills, pos, subs, loans, stuckDays, loanDays] = await Promise.all([
     can(user, "projects") ? supabase.from("projects").select("kwp, created_at, status, project_milestones(status, planned_date)").eq("is_deleted", false) : null,
     can(user, "payments") ? supabase.from("receipts").select("amount, receipt_date").gte("receipt_date", `${month}-01`).eq("is_deleted", false) : null,
@@ -34,7 +35,7 @@ export async function OwnerTiles({ user }: { user: CurrentUser }) {
   const lateDel = (pos?.data ?? []).filter((p) => p.delivery_date && p.delivery_date < today).length;
   type S = { stage: string; stage_changed_at: string; project: { commissioning_date: string | null } | null };
   const s = (subs?.data ?? []) as unknown as S[];
-  const now = Date.now();
+  const now = nowMs();
   const waitWcr = s.filter((x) => x.project?.commissioning_date && ["registered", "feasibility_approved", "installation_uploaded"].includes(x.stage)).length;
   const waitSo = s.filter((x) => x.stage === "wcr_submitted").length;
   const waitNm = s.filter((x) => x.stage === "so_issued").length;

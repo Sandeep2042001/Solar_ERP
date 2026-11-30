@@ -6,6 +6,7 @@ import { EmptyRow, Table, Td } from "@/components/ui/table";
 import { can, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatINR, formatINRShort } from "@/lib/format";
+import { nowMs } from "@/lib/format";
 import { BILL_STATUS, pill } from "@/lib/status";
 
 export const metadata: Metadata = { title: "Vendor bills" };
@@ -29,7 +30,7 @@ export default async function VendorBillsPage({ searchParams }: PageProps<"/vend
     .order("bill_date", { ascending: false });
   type B = { id: string; bill_no: string; bill_date: string; total_amount: number; tds_amount: number; paid_amount: number; status: string; vendor: { id: string; name: string; payment_terms_days: number }; po: { po_no: string } };
   const bills = (data ?? []) as unknown as B[];
-  const now = Date.now();
+  const now = nowMs();
   const open = bills.filter((b) => b.status !== "paid").map((b) => ({ ...b, bal: Number(b.total_amount) - Number(b.tds_amount) - Number(b.paid_amount), age: Math.floor((now - new Date(b.bill_date).getTime()) / 86400000) }));
   const dueWeek = open.filter((b) => b.age + 7 >= (b.vendor?.payment_terms_days ?? 0)).reduce((s, b) => s + b.bal, 0);
   const byVendor = new Map<string, { name: string; buckets: number[] }>();

@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth";
+import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { MODULES, type Scope } from "@/lib/permissions";
+import { MASTERS } from "./masters";
 
 export type ActionState = { error?: string; ok?: string };
 
@@ -142,4 +144,94 @@ export async function deleteRole(formData: FormData) {
   if ((count ?? 0) > 0) return;
   await supabase.from("roles").delete().eq("id", id);
   revalidatePath("/settings/roles");
+}
+
+// ---------------------------------------------------------------------------
+// Masters, thresholds, company profile
+// ---------------------------------------------------------------------------
+
+function goBack(path: string, error?: string | null): never {
+  redirect(error ? `${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(error)}` : path);
+}
+
+export async function saveMasterRow(formData: FormData) {
+  await getCurrentUser();
+  const key = String(formData.get("master"));
+  const m = MASTERS[key];
+  const back = `/settings?tab=${key}`;
+  if (!m) goBack(back, "Unknown master.");
+  const id = String(formData.get("id") ?? "");
+  const row: Record<string, unknown> = {};
+  for (const c of m.cols) {
+    const v = formData.get(c.key);
+    if (c.type === "bool") row[c.key] = v === "on";
+    else if (c.type === "number") row[c.key] = v === null || v === "" ? null : Number(v);
+    else if (c.key === "lines") {
+      try {
+        row[c.key] = JSON.parse(String(v || "[]"));
+      } catch {
+        goBack(back, "Lines must be valid JSON.");
+      }
+    } else row[c.key] = String(v ?? "").trim() || null;
+  }
+  const supabase = await createClient();
+  const pk = m.table === "states" ? "code" : "id";
+  const { error } = id ? await supabase.from(m.table).update(row).eq(pk, id) : await supabase.from(m.table).insert(row);
+  revalidatePath("/settings");
+  goBack(back, error && (error.message.includes("row-level") ? "You do not have permission to do this." : error.message));
+}
+
+export async function saveThresholds(formData: FormData) {
+  await getCurrentUser();
+  const supabase = await createClient();
+  for (const [k, v] of formData.entries()) {
+    if (!k.startsWith("s_")) continue;
+    const { error } = await supabase.from("app_settings").update({ value: JSON.parse(isNaN(Number(v)) ? JSON.stringify(String(v)) : String(Number(v))) }).eq("key", k.slice(2));
+    if (error) goBack("/settings?tab=general", error.message);
+  }
+  revalidatePath("/settings");
+  goBack("/settings?tab=general");
+}
+
+export async function saveCompany(formData: FormData) {
+  await getCurrentUser();
+  const supabase = await createClient();
+  const keys = ["name", "gstin", "pan", "address", "city", "state_code", "pin", "phone", "email", "bank_name", "bank_account", "bank_ifsc", "bank_branch"];
+  const row = Object.fromEntries(keys.map((k) => [k, String(formData.get(k) ?? "").trim() || null]));
+  const { error } = await supabase.from("company_profile").update(row).eq("id", 1);
+  revalidatePath("/settings");
+  goBack("/settings?tab=company", error?.message);
+}
+
+export async function saveBomTemplate(formData: FormData) {
+  await getCurrentUser();
+  const supabase = await createClient();
+  const id = String(formData.get("id") ?? "");
+  const head = {
+    name: String(formData.get("name") ?? "").trim(),
+    system_type: String(formData.get("system_type")),
+    kwp: Number(formData.get("kwp")),
+    is_dcr: formData.get("is_dcr") === "on",
+    is_active: formData.get("is_active") !== null || !id,
+  };
+  let tid = id;
+  if (id) {
+    const { error } = await supabase.from("bom_templates").update(head).eq("id", id);
+    if (error) goBack("/settings/bom-templates", error.message);
+  } else {
+    const { data, error } = await supabase.from("bom_templates").insert(head).select("id").single();
+    if (error || !data) goBack("/settings/bom-templates", error?.message ?? "Could not save");
+    tid = data!.id;
+  }
+  const items = formData.getAll("item_id").map(String);
+  const qtys = formData.getAll("quantity").map(Number);
+  const scales = formData.getAll("scales").map(String);
+  const lines = items.map((item_id, i) => ({ template_id: tid, item_id, quantity: qtys[i], scales_with_kw: scales[i] === "1", sort_order: i })).filter((l) => l.item_id && l.quantity > 0);
+  await supabase.from("bom_template_lines").delete().eq("template_id", tid);
+  if (lines.length) {
+    const { error } = await supabase.from("bom_template_lines").insert(lines);
+    if (error) goBack("/settings/bom-templates", error.message);
+  }
+  revalidatePath("/settings/bom-templates");
+  goBack("/settings/bom-templates");
 }

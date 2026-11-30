@@ -77,3 +77,8 @@ export function whatsappLink(mobile: string, text?: string): string {
   const q = text ? `?text=${encodeURIComponent(text)}` : "";
   return `https://wa.me/91${mobile}${q}`;
 }
+
+/** Current time in ms (server components render once per request). */
+export function nowMs(): number {
+  return Date.now();
+}

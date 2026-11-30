@@ -46,11 +46,10 @@ export function QuoteBuilder({
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const validity = ctx.settings.quote_validity_days ?? 15;
-  const defaultValid = new Date(Date.now() + validity * 86400000 + 5.5 * 3600000).toISOString().slice(0, 10);
 
   const [kwp, setKwp] = useState(initial?.kwp ?? ctx.bom?.kwp ?? 3);
   const [systemType, setSystemType] = useState(initial?.systemType ?? ctx.bom?.system_type ?? "on_grid");
-  const [validUntil, setValidUntil] = useState(initial?.validUntil ?? defaultValid);
+  const [validUntil, setValidUntil] = useState(() => initial?.validUntil ?? new Date(Date.now() + validity * 86400000 + 5.5 * 3600000).toISOString().slice(0, 10));
   const [siteAddress, setSiteAddress] = useState(
     initial?.siteAddress ?? [ctx.lead.address, ctx.lead.city, ctx.lead.pin].filter(Boolean).join(", "),
   );

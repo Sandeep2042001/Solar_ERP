@@ -7,6 +7,7 @@ import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getSetting } from "@/lib/masters";
 import { formatDate, formatINR, formatINRShort, todayIST } from "@/lib/format";
+import { nowMs } from "@/lib/format";
 import { INSTALMENT_STATUS, LOAN_STATUS, pill, RECEIPT_MODE } from "@/lib/status";
 
 export const metadata: Metadata = { title: "Payments & loans" };
@@ -31,7 +32,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
   const month = today.slice(0, 7);
   const collections = (receipts ?? []).filter((r) => r.receipt_date.slice(0, 7) === month).reduce((s, r) => s + Number(r.amount), 0);
   const shown = status ? open.filter((i) => i.status === status) : open;
-  const now = Date.now();
+  const now = nowMs();
   type L = { id: string; project_id: string; status: string; status_changed_at: string; requested_amount: number | null; sanction_amount: number | null; financier: { name: string } | null; project: { project_code: string; customer: { name: string } } };
   const loanRows = ((loans ?? []) as unknown as L[]).map((l) => ({ ...l, days: Math.floor((now - new Date(l.status_changed_at).getTime()) / 86400000) })).map((l) => ({ ...l, stuck: !["fully_disbursed", "rejected"].includes(l.status) && l.days > loanStuck }));
   const loansShown = sp.stuck === "1" ? loanRows.filter((l) => l.stuck) : loanRows;
