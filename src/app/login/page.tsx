@@ -17,9 +17,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="flex min-h-screen">
       <div className="hidden w-[44%] flex-col justify-between bg-navy p-10 text-white lg:flex">
-        <div className="w-fit rounded-lg bg-white px-5 py-3">
-          <Image src="/logo.png" alt="Padmanaabh Solar Solutions" width={240} height={55} priority />
-        </div>
+        <Image src="/logo-light.png" alt="Padmanaabh Solar Solutions" width={1200} height={276} priority className="h-auto w-[260px]" />
         <div>
           <h1 className="text-[30px] font-semibold leading-tight">
             From first enquiry to net metering,
@@ -35,7 +33,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
       <div className="flex flex-1 items-center justify-center p-6">
         <div className="w-full max-w-sm">
-          <Image src="/logo.png" alt="Padmanaabh Solar Solutions" width={220} height={51} className="mb-8 lg:hidden" priority />
+          <Image src="/logo.png" alt="Padmanaabh Solar Solutions" width={1200} height={276} className="mb-8 h-auto w-[220px] lg:hidden" priority />
           <h2 className="text-[22px] font-semibold text-ink">Sign in</h2>
           <p className="mt-1 text-[13px] text-subtle">Use your email or 10-digit mobile number.</p>
           {notice && (

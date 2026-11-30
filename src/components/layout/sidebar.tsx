@@ -88,9 +88,16 @@ export function Sidebar({ sections }: { sections: { title?: string; items: NavIt
   );
 
   const brand = (
-    <div className="flex h-16 items-center bg-white px-4">
-      <Image src="/logo.png" alt="Padmanaabh Solar Solutions" width={200} height={46} priority className="h-auto w-[190px]" />
-    </div>
+    <Link href="/" className="flex h-[72px] shrink-0 items-center justify-center border-b border-white/10 px-5">
+      <Image
+        src="/logo-light.png"
+        alt="Padmanaabh Solar Solutions"
+        width={1200}
+        height={276}
+        priority
+        className="h-auto w-full max-w-[196px]"
+      />
+    </Link>
   );
 
   return (
@@ -120,7 +127,7 @@ export function Sidebar({ sections }: { sections: { title?: string; items: NavIt
               type="button"
               aria-label="Close menu"
               onClick={() => setOpen(false)}
-              className="absolute right-3 top-4 text-white/70"
+              className="absolute right-1.5 top-1.5 z-10 rounded p-1 text-white/70 hover:bg-white/10"
             >
               <X size={18} />
             </button>
