@@ -79,18 +79,18 @@ export function allowedNextStatuses(current: LeadStatus, isAdmin: boolean): Lead
 }
 
 /** The one obvious next step for a lead (shown as the "next action" button). */
-export function nextAction(status: LeadStatus): { label: string; to?: LeadStatus } | null {
+export function nextAction(status: LeadStatus, leadId: string): { label: string; to?: LeadStatus; href?: string } | null {
   switch (status) {
     case "new":
       return { label: "Mark contacted", to: "contacted" };
     case "contacted":
-      return { label: "Schedule survey", to: "survey_scheduled" };
+      return { label: "Schedule survey", href: `/leads/${leadId}#schedule` };
     case "survey_scheduled":
-      return { label: "Send quote", to: "quote_sent" };
+      return { label: "Create quotation", href: `/quotations/new?lead=${leadId}` };
     case "quote_sent":
       return { label: "Start negotiation", to: "negotiation" };
     case "negotiation":
-      return { label: "Revise quote" };
+      return { label: "Open quotations", href: `/quotations?lead=${leadId}` };
     default:
       return null;
   }

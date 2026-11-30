@@ -18,6 +18,9 @@ import {
 import { formatDate, formatDateTime, formatINR, formatMobile, formatNumber, todayIST, whatsappLink } from "@/lib/format";
 import { addLeadNote, mergeLead } from "../actions";
 import { StatusControls } from "./status-controls";
+import { ScheduleSurvey } from "./schedule-survey";
+import { pill, QUOTE_STATUS, SURVEY_STATUS } from "@/lib/status";
+import { usersWithRole } from "@/lib/masters";
 
 export const metadata: Metadata = { title: "Lead" };
 
@@ -76,11 +79,12 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
       : Promise.resolve({ data: [] as { id: string; customer_name: string; status: string; created_at: string }[] }),
   ]);
 
+  const engineers = await usersWithRole("survey");
   const today = todayIST();
   const isOpen = OPEN_STATUSES.includes(lead.status);
   const overdue = isOpen && lead.follow_up_date && lead.follow_up_date < today;
   const canEdit = can(user, "leads", "edit");
-  const next = nextAction(lead.status);
+  const next = nextAction(lead.status, id);
   const moves = canEdit ? allowedNextStatuses(lead.status, user.isAdmin) : [];
 
   const info: [string, React.ReactNode][] = [
@@ -178,38 +182,47 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
           </section>
 
           <section className="grid gap-5 md:grid-cols-2">
-            <div className="card p-5">
+            <div className="card p-5" id="schedule">
               <h2 className="mb-3 text-[14px] font-semibold text-ink">Surveys</h2>
               {(surveys.data ?? []).length === 0 ? (
-                <p className="text-[13px] text-subtle">No survey yet. Survey scheduling comes with the Survey module.</p>
+                <p className="mb-3 text-[13px] text-subtle">No survey yet.</p>
               ) : (
-                <ul className="space-y-2 text-[13px]">
-                  {surveys.data!.map((s) => (
-                    <li key={s.id} className="flex justify-between">
-                      <span>{formatDateTime(s.scheduled_at)}</span>
-                      <StatusPill tone={s.status === "completed" ? "green" : s.status === "cancelled" ? "gray" : "amber"}>
-                        {s.status}
-                      </StatusPill>
-                    </li>
-                  ))}
+                <ul className="mb-3 space-y-2 text-[13px]">
+                  {surveys.data!.map((s) => {
+                    const sp = pill(SURVEY_STATUS, s.status);
+                    return (
+                      <li key={s.id} className="flex items-center justify-between gap-2">
+                        <Link href={`/surveys/${s.id}`} className="text-primary hover:underline">
+                          {formatDateTime(s.scheduled_at)}
+                        </Link>
+                        <StatusPill tone={sp.tone}>{sp.label}</StatusPill>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
+              {isOpen && canEdit && <ScheduleSurvey leadId={id} engineers={engineers} />}
             </div>
             <div className="card p-5">
               <h2 className="mb-3 text-[14px] font-semibold text-ink">Quotations</h2>
+              {can(user, "quotation", "create") && isOpen && (
+                <Link href={`/quotations/new?lead=${id}`} className={buttonClass("secondary", "sm", "mb-3")}>
+                  New quotation
+                </Link>
+              )}
               {(quotes.data ?? []).length === 0 ? (
                 <p className="text-[13px] text-subtle">No quotation yet.</p>
               ) : (
                 <ul className="space-y-2 text-[13px]">
                   {quotes.data!.map((q) => (
                     <li key={q.id} className="flex justify-between gap-2">
-                      <Mono>
-                        {q.quote_no}-R{q.version}
-                      </Mono>
+                      <Link href={`/quotations/${q.id}`} className="text-primary hover:underline">
+                        <Mono>
+                          {q.quote_no}-R{q.version}
+                        </Mono>
+                      </Link>
                       <span className="tabular">{formatINR(q.grand_total)}</span>
-                      <StatusPill tone={q.status === "accepted" ? "green" : q.status === "rejected" ? "red" : "amber"}>
-                        {q.status}
-                      </StatusPill>
+                      <StatusPill tone={pill(QUOTE_STATUS, q.status).tone}>{pill(QUOTE_STATUS, q.status).label}</StatusPill>
                     </li>
                   ))}
                 </ul>

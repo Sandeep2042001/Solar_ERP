@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui";
+import Link from "next/link";
+import { Button, buttonClass } from "@/components/ui";
 import { statusLabel, type LeadStatus } from "@/lib/leads";
 import { changeLeadStatus } from "../actions";
 import { StatusDialog } from "../status-dialog";
@@ -18,7 +19,7 @@ export function StatusControls({
   leadName: string;
   current: LeadStatus;
   moves: LeadStatus[];
-  next: { label: string; to?: LeadStatus } | null;
+  next: { label: string; to?: LeadStatus; href?: string } | null;
 }) {
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
@@ -41,6 +42,11 @@ export function StatusControls({
 
   return (
     <div className="relative flex items-center gap-2">
+      {next?.href && (
+        <Link href={next.href} className={buttonClass("primary", "sm")}>
+          {next.label}
+        </Link>
+      )}
       {next?.to && moves.includes(next.to) && (
         <Button size="sm" disabled={pending} onClick={() => go(next.to!)}>
           {next.label}

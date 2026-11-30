@@ -28,3 +28,36 @@ export async function getLeadMasters(): Promise<LeadMasters> {
     users: (users.data ?? []).map((u) => ({ value: u.id, label: u.full_name || u.email || "User" })),
   };
 }
+
+/** Active users holding a role (e.g. "survey" engineers, "pm" managers). Owner is always included. */
+export async function usersWithRole(code: string): Promise<Option[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("user_roles")
+    .select("profiles!inner(id, full_name, is_active), roles!inner(code)")
+    .in("roles.code", [code, "admin"]);
+  const seen = new Map<string, string>();
+  (data ?? []).forEach((r) => {
+    const p = r.profiles as unknown as { id: string; full_name: string; is_active: boolean };
+    if (p?.is_active) seen.set(p.id, p.full_name);
+  });
+  return [...seen].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+}
+
+export async function getSetting(key: string, fallback: number): Promise<number> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("app_settings").select("value").eq("key", key).maybeSingle();
+  const n = Number(data?.value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+export async function getSettings(): Promise<Record<string, number>> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("app_settings").select("key, value");
+  const out: Record<string, number> = {};
+  (data ?? []).forEach((s) => {
+    const n = Number(s.value);
+    if (Number.isFinite(n)) out[s.key] = n;
+  });
+  return out;
+}
