@@ -5,6 +5,7 @@ import { can, getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { OPEN_STATUSES, STATUS_TONE, statusLabel, type LeadStatus } from "@/lib/leads";
 import { formatDate, formatINRShort, formatMobile, todayIST } from "@/lib/format";
+import { OwnerTiles } from "./owner-tiles";
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
@@ -106,10 +107,7 @@ export default async function DashboardPage() {
         </section>
       )}
 
-      <section className="card mt-5 p-5 text-[13px] text-subtle">
-        More dashboard tiles (kW sold, collections, payables, pending deliveries, WCR / SO / net metering, stuck subsidies
-        and loans) appear as each module is built.
-      </section>
+      <OwnerTiles user={user} />
     </>
   );
 }
