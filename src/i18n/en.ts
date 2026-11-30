@@ -3,7 +3,7 @@
 
 export const en = {
   app: {
-    name: "Solar EPC ERP",
+    name: "Padmanaabh Solar ERP",
     tagline: "Enquiry to closure, one Project ID",
   },
   nav: {

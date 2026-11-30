@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -87,14 +88,8 @@ export function Sidebar({ sections }: { sections: { title?: string; items: NavIt
   );
 
   const brand = (
-    <div className="flex h-14 items-center gap-2 border-b border-white/10 px-5">
-      <div className="flex h-7 w-7 items-center justify-center rounded-md bg-sun text-navy">
-        <SunMedium size={18} />
-      </div>
-      <div className="leading-tight">
-        <div className="text-[14px] font-semibold text-white">{t("app.name")}</div>
-        <div className="text-[10px] text-white/50">Phase 1</div>
-      </div>
+    <div className="flex h-16 items-center bg-white px-4">
+      <Image src="/logo.png" alt="Padmanaabh Solar Solutions" width={200} height={46} priority className="h-auto w-[190px]" />
     </div>
   );
 

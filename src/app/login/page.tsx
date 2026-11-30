@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SunMedium } from "lucide-react";
+import Image from "next/image";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -17,11 +17,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="flex min-h-screen">
       <div className="hidden w-[44%] flex-col justify-between bg-navy p-10 text-white lg:flex">
-        <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-sun text-navy">
-            <SunMedium size={22} />
-          </div>
-          <span className="text-[17px] font-semibold">Solar EPC ERP</span>
+        <div className="w-fit rounded-lg bg-white px-5 py-3">
+          <Image src="/logo.png" alt="Padmanaabh Solar Solutions" width={240} height={55} priority />
         </div>
         <div>
           <h1 className="text-[30px] font-semibold leading-tight">
@@ -33,11 +30,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             Leads, surveys, quotations with subsidy, projects, purchase, DISCOM tracking and payments in one place.
           </p>
         </div>
-        <div className="text-[12px] text-white/40">Phase 1</div>
+        <div className="text-[12px] text-white/40">Solar EPC ERP · Phase 1</div>
       </div>
 
       <div className="flex flex-1 items-center justify-center p-6">
         <div className="w-full max-w-sm">
+          <Image src="/logo.png" alt="Padmanaabh Solar Solutions" width={220} height={51} className="mb-8 lg:hidden" priority />
           <h2 className="text-[22px] font-semibold text-ink">Sign in</h2>
           <p className="mt-1 text-[13px] text-subtle">Use your email or 10-digit mobile number.</p>
           {notice && (

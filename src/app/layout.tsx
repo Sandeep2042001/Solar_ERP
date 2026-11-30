@@ -6,10 +6,10 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const sourceCodePro = Source_Code_Pro({ variable: "--font-source-code-pro", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Solar EPC ERP", template: "%s · Solar EPC ERP" },
+  title: { default: "Padmanaabh Solar ERP", template: "%s · Padmanaabh Solar ERP" },
   description: "Leads to project closure for a solar EPC business",
-  applicationName: "Solar EPC ERP",
-  appleWebApp: { capable: true, title: "Solar ERP", statusBarStyle: "default" },
+  applicationName: "Padmanaabh Solar ERP",
+  appleWebApp: { capable: true, title: "Padmanaabh ERP", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
