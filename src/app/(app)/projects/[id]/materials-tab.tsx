@@ -18,7 +18,7 @@ export async function MaterialsTab({ projectId, user }: { projectId: string; use
     supabase.from("purchase_requisitions").select("id, pr_no, status, created_at").eq("project_id", projectId).order("created_at"),
     supabase.from("purchase_orders").select("id, po_no, status, grand_total, vendor:vendors(name)").eq("project_id", projectId).order("created_at"),
     supabase.from("grns").select("id, grn_no, received_date, is_reversal").eq("project_id", projectId).order("created_at"),
-    supabase.from("leftovers").select("id, item_id, quantity, action, debit_note_ref, target:projects!leftovers_target_project_id_fkey(project_code)").eq("project_id", projectId),
+    supabase.from("leftovers").select("id, item_id, quantity, action, debit_note_ref, target_project_id").eq("project_id", projectId),
     supabase.from("projects").select("id, project_code").neq("id", projectId).in("status", ["not_started", "in_progress"]).limit(100),
     getSetting("material_variance_pct", 5),
   ]);
@@ -109,7 +109,7 @@ export async function MaterialsTab({ projectId, user }: { projectId: string; use
               <Td right>{formatNumber(l.quantity)}</Td>
               <Td>
                 {l.action === "moved_to_project"
-                  ? `Moved to ${(l.target as unknown as { project_code: string })?.project_code}`
+                  ? `Moved to ${(projects ?? []).find((x) => x.id === l.target_project_id)?.project_code ?? "another project"}`
                   : l.action === "returned_to_vendor"
                     ? `Returned to vendor${l.debit_note_ref ? ` (debit note ${l.debit_note_ref})` : ""}`
                     : "Pending decision"}
