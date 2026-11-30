@@ -119,7 +119,8 @@ export async function saveBom(_prev: Res, formData: FormData): Promise<Res> {
   if (id) {
     const { error } = await supabase.from("boms").update(head).eq("id", id);
     if (error) return { error: dbError(error.message) };
-    await supabase.from("bom_lines").delete().eq("bom_id", id);
+    const { error: dErr } = await supabase.from("bom_lines").delete().eq("bom_id", id);
+    if (dErr) return { error: dbError(dErr.message) };
   } else {
     const { data, error } = await supabase.from("boms").insert(head).select("id").single();
     if (error || !data) return { error: dbError(error?.message ?? "Could not save BOM") };

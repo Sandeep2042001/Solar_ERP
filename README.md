@@ -73,21 +73,32 @@ Sign in at http://localhost:3000 with that email and password. Add the rest of t
 
 ---
 
-## 3. What is built so far
+## 3. What is built (Phase 1)
 
-| Area | Status |
+| Module | Screens |
 |---|---|
-| Database: all Phase 1 tables, status rules, numbering (PRJ-26-0001, INV/26-27/0001…), audit log, Row Level Security | ✅ |
-| Login (email or mobile + password), 30-min idle logout | ✅ |
-| 7 roles, configurable permission matrix (V/C/E/A + All/Own/Assigned), multi-role users | ✅ |
-| Layout: left sidebar, top bar, global search, notifications, PWA install | ✅ |
-| **Leads CRM**: Kanban + list, filters, form with duplicate warning, detail with timeline, status rules, Lost reason, merge duplicates, CSV import/export | ✅ |
-| Dashboard (leads, follow-ups; more tiles as modules land) | 🟡 |
-| Survey & BOM, Quotation, Projects, Purchase, GRN, Subsidy, Payments, Vendor bills, Closure, Reports, Settings masters | ⏭ next, module by module |
+| Leads CRM | Kanban + list, filters, form with duplicate warning, detail + timeline, merge, CSV import/export |
+| Survey & BOM | Schedule from lead, mobile survey (GPS, photos, signature, offline draft), BOM from templates |
+| Quotation | Builder with GST + central/state subsidy, discount approval, R1/R2 revisions, PDF, WhatsApp, convert to order |
+| Projects | Cards/table, delayed flag, tabs: overview, milestones (order + proof photos), materials, subsidy, payments, documents, costs, activity, P&L, closure |
+| Purchase | Requisition from BOM, RFQ comparison (lowest landed cost), POs with Owner approval above limit, PO PDF, vendors (GSTIN checksum) |
+| Site material | GRN on mobile with challan photo, serial numbers (barcode scan / paste), reversal, serial search, leftovers |
+| Subsidy & DISCOM | Stage tracker WCR → SO → net metering → credited, stuck filter, pending credit list, document checklist |
+| Payments & loans | Schedule, receipts (PDF), partial payments, loan with 2 tranches, final GST invoice with serials (PDF), ageing |
+| Vendor bills | 3-way match, Owner approval of mismatches, payments, vendor ageing |
+| Dashboard / reports | Owner tiles, 22 reports with Excel (CSV) export and print-to-PDF |
+| Settings | Users, roles & permission matrix, company profile, limits, items, BOM templates, subsidy rules, DISCOMs, templates |
+| Notifications | In-app; daily 9 AM follow-up digest and weekly stuck digest (pg_cron) |
 
-Business rules live in the database too, so they hold no matter which screen changes the data
-(e.g. a lead becomes **Won** only through an accepted quotation; leads only move forward; Lost needs a reason;
-serial numbers are unique across projects; WCR → SO → net metering order; GRNs are never deleted).
+Business rules are enforced in the database too. Run the acceptance tests (spec section 17) any time; they roll back:
+
+```bash
+psql "$DATABASE_URL" -f supabase/tests/acceptance.sql
+```
+
+Mock data for testing: `node --env-file=.env.local scripts/seed-mock.mjs` (users `sales1@padmanaabh.test` etc., password in `MOCK_USER_PASSWORD`).
+
+Not yet: OTP login and WhatsApp/email sending (need the provider details), Tally XML export, Hindi labels file.
 
 ---
 

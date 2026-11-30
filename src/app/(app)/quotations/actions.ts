@@ -91,8 +91,9 @@ export async function saveQuotation(p: QuotePayload): Promise<Res & { id?: strin
     if (cur?.status !== "draft") return { error: "Only a draft can be edited. Revise a sent quotation instead." };
     const { error } = await supabase.from("quotations").update(head).eq("id", id);
     if (error) return { error: dbError(error.message) };
-    await supabase.from("quote_lines").delete().eq("quotation_id", id);
-    await supabase.from("quote_instalments").delete().eq("quotation_id", id);
+    const d1 = await supabase.from("quote_lines").delete().eq("quotation_id", id);
+    const d2 = await supabase.from("quote_instalments").delete().eq("quotation_id", id);
+    if (d1.error || d2.error) return { error: dbError((d1.error ?? d2.error)!.message) };
   } else {
     const { data: no, error: nErr } = await supabase.rpc("next_doc_number", { p_doc_type: "QT" });
     if (nErr) return { error: dbError(nErr.message) };
