@@ -117,7 +117,8 @@ export function LeadBoard({
                         {l.name}
                       </Link>
                       <div className="mt-0.5 text-[12px] text-subtle">
-                        {[l.city, l.bill ? `${formatINR(l.bill)}/mo` : null].filter(Boolean).join(" · ") || "—"}
+                        {l.city || "—"}
+                        {l.bill ? ` · ${formatINR(l.bill)}/mo` : ""}
                       </div>
                       <div className="mt-0.5 text-[11px] text-subtle" title="Lead created">
                         Added {formatDateTime(l.createdAt)}

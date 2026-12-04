@@ -119,7 +119,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
             id: r.id,
             name: r.customer_name,
             mobile: r.mobile,
-            city: r.city,
+            city: [r.city, masters.states.find((x) => x.value === r.state_code)?.label].filter(Boolean).join(", "),
             status: r.status,
             followUp: r.follow_up_date,
             bill: r.monthly_bill,
@@ -157,7 +157,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
                       <Link href={`/leads/${r.id}`} className="font-semibold text-primary hover:underline">
                         {r.customer_name}
                       </Link>
-                      <div className="text-[12px] text-subtle">{[r.city, r.district].filter(Boolean).join(", ") || "—"}</div>
+                      <div className="text-[12px] text-subtle">{[r.city, r.district !== r.city ? r.district : null, masters.states.find((x) => x.value === r.state_code)?.label].filter(Boolean).join(", ") || "—"}</div>
                     </td>
                     <td className="tabular px-4 py-2.5">{formatMobile(r.mobile)}</td>
                     <td className="px-4 py-2.5">{r.source?.name ?? "—"}</td>

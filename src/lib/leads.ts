@@ -148,7 +148,7 @@ export const leadSchema = z
       .transform((v) => (v ? v : null))
       .refine((v) => v === null || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Enter a valid email"),
     address: optText,
-    city: optText,
+    city: z.string().trim().min(2, "City is required"),
     district: optText,
     state_code: z.string().min(1, "State is required"),
     pin: z

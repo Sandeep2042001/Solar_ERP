@@ -97,7 +97,7 @@ export function LeadForm({
           <Field label={en.lead.address} error={err.address} className="md:col-span-2">
             <input name="address" defaultValue={val("address")} className="input" />
           </Field>
-          <Field label={en.lead.city} error={err.city}>
+          <Field label={en.lead.city} required error={err.city}>
             <input name="city" defaultValue={val("city")} className="input" />
           </Field>
           <Field label={en.lead.state} required error={err.state_code}>

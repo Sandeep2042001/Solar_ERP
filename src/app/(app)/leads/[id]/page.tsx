@@ -93,7 +93,24 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
     [en.lead.mobile, <span key="m"><Mono>{formatMobile(lead.mobile)}</Mono> <span className="text-[11px] text-subtle">· WhatsApp {lead.whatsapp_consent ? "agreed" : "not agreed"}</span></span>],
     [en.lead.altMobile, lead.alt_mobile ? <Mono key="a">{formatMobile(lead.alt_mobile)}</Mono> : "—"],
     [en.lead.email, lead.email ?? "—"],
-    [en.lead.address, [lead.address, lead.city, lead.district, lead.state?.name, lead.pin].filter(Boolean).join(", ") || "—"],
+    [
+      en.lead.address,
+      <span key="ad">
+        {[lead.address, lead.city, lead.district, lead.state?.name, lead.pin].filter(Boolean).join(", ") || "—"}{" "}
+        {(lead.address || lead.city) && (
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([lead.address, lead.city, lead.state?.name, lead.pin].filter(Boolean).join(", "))}`}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[12px] text-primary hover:underline"
+          >
+            Open in Maps
+          </a>
+        )}
+      </span>,
+    ],
+    [en.lead.city, lead.city ?? "—"],
+    [en.lead.state, lead.state?.name ?? "—"],
     [en.lead.source, lead.source?.name ?? "—"],
     [en.lead.segment, en.lead.segments[lead.segment]],
     [en.lead.monthlyBill, formatINR(lead.monthly_bill)],
