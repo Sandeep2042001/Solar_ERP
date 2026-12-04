@@ -46,7 +46,6 @@ export const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
     title: "Team & tools",
     items: [
       { href: "/attendance", label: "nav.attendance", icon: "MapPinCheck", module: "attendance", ready: true },
-      { href: "/calculator", label: "nav.calculator", icon: "Calculator", module: "settings", ready: true },
       { href: "/help", label: "nav.help", icon: "BookOpen", ready: true },
     ],
   },

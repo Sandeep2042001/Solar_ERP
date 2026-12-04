@@ -22,7 +22,6 @@ export const en = {
     inventory: "Inventory",
     afterSales: "After-sales",
     attendance: "Attendance",
-    calculator: "Solar calculator",
     help: "User guide",
     notifications: "Notifications",
     settings: "Settings",

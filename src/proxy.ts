@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "@/lib/supabase/env";
 
-const PUBLIC_PATHS = ["/login", "/setup", "/auth", "/api/widget", "/widget.js"];
+const PUBLIC_PATHS = ["/login", "/setup", "/auth"];
 
 /**
  * Runs before every page: refreshes the Supabase session cookie and sends
