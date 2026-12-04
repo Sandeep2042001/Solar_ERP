@@ -12,6 +12,9 @@ export const MODULES = [
   { key: "payments", label: "Customer payments and loans" },
   { key: "vendor_bills", label: "Vendor bills and payments" },
   { key: "closure", label: "Project closure" },
+  { key: "after_sales", label: "After-sales (tickets, AMC, warranty)" },
+  { key: "inventory", label: "Inventory (godowns, stock)" },
+  { key: "attendance", label: "Attendance" },
   { key: "reports", label: "Reports" },
   { key: "settings", label: "Settings and masters" },
 ] as const;

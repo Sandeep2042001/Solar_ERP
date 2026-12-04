@@ -7,7 +7,12 @@ import { useState } from "react";
 import clsx from "clsx";
 import {
   BarChart3,
+  BookOpen,
   Building2,
+  Calculator,
+  MapPinCheck,
+  Warehouse,
+  Wrench,
   ClipboardList,
   FileText,
   IndianRupee,
@@ -30,7 +35,12 @@ import type { NavItem } from "@/lib/nav";
 
 const ICONS: Record<string, LucideIcon> = {
   BarChart3,
+  BookOpen,
   Building2,
+  Calculator,
+  MapPinCheck,
+  Warehouse,
+  Wrench,
   ClipboardList,
   FileText,
   IndianRupee,

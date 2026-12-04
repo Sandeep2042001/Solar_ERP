@@ -93,6 +93,29 @@ export const BILL_STATUS: Map = {
   paid: { label: "Paid", tone: "green" },
 };
 
+export const TICKET_STATUS: Map = {
+  open: { label: "Open", tone: "red" },
+  in_progress: { label: "In progress", tone: "amber" },
+  resolved: { label: "Resolved", tone: "green" },
+  closed: { label: "Closed", tone: "gray" },
+};
+
+export const ISSUE_TYPE: Record<string, string> = {
+  inverter_fault: "Inverter fault",
+  panel_output_low: "Panel output low",
+  physical_damage: "Physical damage",
+  net_meter_issue: "Net meter issue",
+  other: "Other",
+};
+
+export const CLAIM_STATUS: Map = {
+  submitted: { label: "Submitted", tone: "blue" },
+  approved: { label: "Approved", tone: "amber" },
+  replaced: { label: "Replaced", tone: "green" },
+  rejected: { label: "Rejected", tone: "red" },
+  closed: { label: "Closed", tone: "gray" },
+};
+
 export const PAYMENT_MODE: Record<string, string> = {
   self_funded: "Self-funded",
   bank_loan: "Bank loan",

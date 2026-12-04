@@ -139,3 +139,14 @@ It prints a local URL and keys. Put those in `.env.local` to work fully offline.
 - WhatsApp Business API provider and access details.
 - GST rates on the final invoice (with the client's CA).
 - Rajasthan state subsidy rule (seeded as ₹0; central PM Surya Ghar slabs are seeded: verify before go-live).
+
+<!-- 
+Role	Email	Mobile
+Sales Executive (Amit Verma)	sales1@padmanaabh.test	9876500001
+Sales Executive (Neha Sharma)	sales2@padmanaabh.test	9876500002
+Survey Engineer (Rohit Meena)	survey@padmanaabh.test	9876500003
+Project Manager (Vikas Choudhary)	pm@padmanaabh.test	9876500004
+Purchase (Pooja Jain)	purchase@padmanaabh.test	9876500005
+Accounts (Suresh Agarwal)	accounts@padmanaabh.test	9876500006
+Liaison / Subsidy (Kavita Saini)	liaison@padmanaabh.test	9876500007
+Purchase + Accounts (Manoj Gupta)	purchase.accounts@padmanaabh.test	9876500008 -->

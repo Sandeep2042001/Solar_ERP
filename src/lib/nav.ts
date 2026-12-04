@@ -30,6 +30,8 @@ export const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
       { href: "/vendors", label: "nav.vendors", icon: "Building2", module: "procurement", ready: true },
       { href: "/site-material", label: "nav.grn", icon: "PackageCheck", module: "grn", ready: true },
       { href: "/subsidy", label: "nav.subsidy", icon: "Landmark", module: "subsidy", ready: true },
+      { href: "/inventory", label: "nav.inventory", icon: "Warehouse", module: "inventory", ready: true },
+      { href: "/after-sales", label: "nav.afterSales", icon: "Wrench", module: "after_sales", ready: true },
     ],
   },
   {
@@ -38,6 +40,14 @@ export const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
       { href: "/payments", label: "nav.payments", icon: "IndianRupee", module: "payments", ready: true },
       { href: "/vendor-bills", label: "nav.vendorBills", icon: "Receipt", module: "vendor_bills", ready: true },
       { href: "/reports", label: "nav.reports", icon: "BarChart3", module: "reports", ready: true },
+    ],
+  },
+  {
+    title: "Team & tools",
+    items: [
+      { href: "/attendance", label: "nav.attendance", icon: "MapPinCheck", module: "attendance", ready: true },
+      { href: "/calculator", label: "nav.calculator", icon: "Calculator", module: "settings", ready: true },
+      { href: "/help", label: "nav.help", icon: "BookOpen", ready: true },
     ],
   },
   {
