@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import clsx from "clsx";
-import { MessageCircle, Phone } from "lucide-react";
+import { MapPin, MessageCircle, Phone } from "lucide-react";
 import { allowedNextStatuses, LEAD_STATUSES, OPEN_STATUSES, statusLabel, type LeadStatus } from "@/lib/leads";
 import { formatDate, formatDateTime, formatINR, whatsappLink } from "@/lib/format";
 import { changeLeadStatus } from "./actions";
@@ -116,10 +116,11 @@ export function LeadBoard({
                       <Link href={`/leads/${l.id}`} className="block text-[13px] font-semibold text-ink hover:text-primary">
                         {l.name}
                       </Link>
-                      <div className="mt-0.5 text-[12px] text-subtle">
-                        {l.city || "—"}
-                        {l.bill ? ` · ${formatINR(l.bill)}/mo` : ""}
+                      <div className="mt-1 flex items-center gap-1 text-[12px] font-medium text-ink">
+                        <MapPin size={12} className="shrink-0 text-solar" />
+                        <span className="truncate">{l.city || "City not added"}</span>
                       </div>
+                      {l.bill ? <div className="mt-0.5 text-[12px] text-subtle">Bill {formatINR(l.bill)}/mo</div> : null}
                       <div className="mt-0.5 text-[11px] text-subtle" title="Lead created">
                         Added {formatDateTime(l.createdAt)}
                       </div>
