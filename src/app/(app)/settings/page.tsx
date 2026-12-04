@@ -43,7 +43,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
               <div className="text-[13px] text-ink">{s.description}</div>
               <div className="font-mono text-[11px] text-subtle">{s.key}</div>
             </div>
-            <input name={`s_${s.key}`} defaultValue={String(s.value)} className="input h-8 w-32 py-0 text-right tabular" disabled={!editable} />
+            {typeof s.value === "string" && s.value.length > 20 ? (
+              <textarea name={`s_${s.key}`} defaultValue={s.value} rows={3} className="input w-full md:w-[480px]" disabled={!editable} />
+            ) : (
+              <input name={`s_${s.key}`} defaultValue={String(s.value)} className="input h-8 w-32 py-0 text-right tabular" disabled={!editable} />
+            )}
           </div>
         ))}
         {editable && <div className="p-4"><SubmitButton size="md">Save</SubmitButton></div>}

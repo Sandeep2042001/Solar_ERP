@@ -11,6 +11,10 @@ export async function OwnerTiles({ user }: { user: CurrentUser }) {
   const today = todayIST();
   const month = today.slice(0, 7);
   const weekEnd = new Date(nowMs() + 7 * 86400000).toISOString().slice(0, 10);
+  const [tickets, stock] = await Promise.all([
+    can(user, "after_sales") ? supabase.from("service_tickets").select("status").in("status", ["open", "in_progress"]) : null,
+    can(user, "inventory") ? supabase.from("stock_summary_v").select("low").eq("low", true) : null,
+  ]);
   const [proj, rec, bills, pos, subs, loans, stuckDays, loanDays] = await Promise.all([
     can(user, "projects") ? supabase.from("projects").select("kwp, created_at, status, project_milestones(status, planned_date)").eq("is_deleted", false) : null,
     can(user, "payments") ? supabase.from("receipts").select("amount, receipt_date").gte("receipt_date", `${month}-01`).eq("is_deleted", false) : null,
@@ -56,6 +60,8 @@ export async function OwnerTiles({ user }: { user: CurrentUser }) {
       {subs && <StatTile label="Waiting for WCR / SO / net metering" value={`${waitWcr} / ${waitSo} / ${waitNm}`} href="/subsidy?view=wcr" />}
       {subs && <StatTile label="Stuck subsidies" value={stuck} tone={stuck ? "red" : "green"} hint={`Over ${stuckDays} days`} href="/subsidy?stuck=1" />}
       {subs && <StatTile label="Subsidy not yet credited" value={notCredited} tone="amber" hint="Follow up with customer" href="/subsidy?view=pending_credit" />}
+      {tickets && <StatTile label="Open service tickets" value={(tickets.data ?? []).length} tone={(tickets.data ?? []).length ? "amber" : "green"} hint="After-sales" href="/after-sales" />}
+      {stock && <StatTile label="Low stock items" value={(stock.data ?? []).length} tone={(stock.data ?? []).length ? "red" : "green"} hint="At or below reorder level" href="/inventory?low=1" />}
       {loans && <StatTile label="Loans awaiting sanction / tranche 2" value={`${awaitingSanction} / ${awaitingT2}`} tone={loanStuck ? "red" : undefined} hint={loanStuck ? `${loanStuck} stuck` : undefined} href="/payments?tab=loans" />}
     </div>
   );

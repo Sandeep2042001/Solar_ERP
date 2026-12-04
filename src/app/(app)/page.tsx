@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { OPEN_STATUSES, STATUS_TONE, statusLabel, type LeadStatus } from "@/lib/leads";
 import { formatDate, formatINRShort, formatMobile, todayIST } from "@/lib/format";
 import { OwnerTiles } from "./owner-tiles";
+import { Pipeline } from "./pipeline";
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
@@ -107,6 +108,7 @@ export default async function DashboardPage() {
         </section>
       )}
 
+      {showLeads && <Pipeline />}
       <OwnerTiles user={user} />
     </>
   );

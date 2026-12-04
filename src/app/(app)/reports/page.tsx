@@ -20,7 +20,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
   const to = typeof sp.to === "string" && sp.to ? sp.to : today;
   const r = findReport(typeof sp.r === "string" ? sp.r : "");
   const res = await r.run({ from, to });
-  const groups = ["Sales", "Operations", "Procurement", "Money"] as const;
+  const groups = ["Summary", "Sales", "Operations", "Procurement", "Money", "Inventory", "After-sales"] as const;
   const totals = Object.fromEntries(res.columns.filter((c) => c.money).map((c) => [c.key, res.rows.reduce((s, row) => s + Number(row[c.key] ?? 0), 0)]));
 
   return (
