@@ -97,7 +97,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
       )}
       {tab === "issues" && (
         <div className="space-y-5">
-          {canEdit && <Section title="Issue material to a project">{movementForm("issue", "Issue")}</Section>}
+          {canEdit && <Section title="Issue material to a project">{movementForm("issue", "Issue", true)}</Section>}
           <Table head={["Date", "Item", "Qty", "Project", "Godown", "By"]} minWidth={760}>
             {M.filter((m) => m.kind === "issue").map((m) => (
               <tr key={m.id}><Td className="tabular">{formatDate(m.moved_on)}</Td><Td>{m.item?.name}</Td><Td right>{formatNumber(-m.quantity)} {m.item?.unit}</Td><Td><Mono>{m.project?.project_code}</Mono></Td><Td>{m.godown?.name}</Td><Td>{m.by?.full_name}</Td></tr>
