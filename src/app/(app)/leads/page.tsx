@@ -41,7 +41,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
   let rows: LeadListRow[] = [];
   let total = 0;
   if (view === "board") {
-    const { data } = await leadsQuery(supabase, filters).order("follow_up_date", { ascending: true }).limit(600);
+    const { data } = await leadsQuery(supabase, filters).order("created_at", { ascending: false }).limit(600);
     rows = (data ?? []) as unknown as LeadListRow[];
   } else {
     const { data, count } = await leadsQuery(supabase, filters, { count: true })
