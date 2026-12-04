@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getLeadMasters } from "@/lib/masters";
 import { leadsQuery, readFilters, type LeadListRow } from "@/lib/leads-query";
 import { OPEN_STATUSES, STATUS_TONE, statusLabel } from "@/lib/leads";
-import { formatDate, formatINR, formatMobile, todayIST } from "@/lib/format";
+import { formatDate, formatDateTime, formatINR, formatMobile, todayIST } from "@/lib/format";
 import { LeadFiltersBar } from "./filters";
 import { LeadBoard } from "./board";
 import { getTemplate } from "@/lib/wa";
@@ -124,6 +124,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
             followUp: r.follow_up_date,
             bill: r.monthly_bill,
             assignee: r.assignee?.full_name ?? "",
+            createdAt: r.created_at,
           }))}
           today={today}
           canEdit={can(user, "leads", "edit")}
@@ -168,7 +169,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
                     </td>
                     <td className="tabular px-4 py-2.5 text-right">{formatINR(r.monthly_bill)}</td>
                     <td className="px-4 py-2.5">{r.assignee?.full_name ?? "—"}</td>
-                    <td className="tabular px-4 py-2.5 text-subtle">{formatDate(r.created_at)}</td>
+                    <td className="tabular px-4 py-2.5 text-subtle">{formatDateTime(r.created_at)}</td>
                   </tr>
                 );
               })}

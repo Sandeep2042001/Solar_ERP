@@ -5,7 +5,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import clsx from "clsx";
 import { MessageCircle, Phone } from "lucide-react";
 import { allowedNextStatuses, LEAD_STATUSES, OPEN_STATUSES, statusLabel, type LeadStatus } from "@/lib/leads";
-import { formatDate, formatINR, whatsappLink } from "@/lib/format";
+import { formatDate, formatDateTime, formatINR, whatsappLink } from "@/lib/format";
 import { changeLeadStatus } from "./actions";
 import { StatusDialog } from "./status-dialog";
 
@@ -18,6 +18,7 @@ export type BoardLead = {
   followUp: string | null;
   bill: number | null;
   assignee: string;
+  createdAt: string;
 };
 
 const COLUMN_ACCENT: Record<LeadStatus, string> = {
@@ -117,6 +118,9 @@ export function LeadBoard({
                       </Link>
                       <div className="mt-0.5 text-[12px] text-subtle">
                         {[l.city, l.bill ? `${formatINR(l.bill)}/mo` : null].filter(Boolean).join(" · ") || "—"}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-subtle" title="Lead created">
+                        Added {formatDateTime(l.createdAt)}
                       </div>
                       <div className="mt-2 flex items-center justify-between">
                         {OPEN_STATUSES.includes(l.status) ? (
