@@ -11,6 +11,7 @@ import { OPEN_STATUSES, STATUS_TONE, statusLabel } from "@/lib/leads";
 import { formatDate, formatINR, formatMobile, todayIST } from "@/lib/format";
 import { LeadFiltersBar } from "./filters";
 import { LeadBoard } from "./board";
+import { getTemplate } from "@/lib/wa";
 
 export const metadata: Metadata = { title: "Leads" };
 
@@ -127,6 +128,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
           today={today}
           canEdit={can(user, "leads", "edit")}
           isAdmin={user.isAdmin}
+          waTemplate={await getTemplate("lead_followup")}
         />
       ) : rows.length === 0 ? (
         <EmptyState title="No leads match these filters">Try clearing the filters, or add a new lead.</EmptyState>

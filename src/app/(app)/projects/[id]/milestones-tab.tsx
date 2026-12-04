@@ -7,6 +7,8 @@ import { signedUrls } from "@/lib/files";
 import { formatDate, todayIST } from "@/lib/format";
 import { MILESTONE_STATUS, pill } from "@/lib/status";
 import { addMilestonePhoto, updateMilestone } from "../actions";
+import { fillTemplate, getTemplate } from "@/lib/wa";
+import { whatsappLink } from "@/lib/format";
 
 type M = {
   id: string;
@@ -30,6 +32,11 @@ export async function MilestonesTab({ projectId, canEdit, isAdmin }: { projectId
     .eq("project_id", projectId)
     .order("sequence");
   const ms = (data ?? []) as unknown as M[];
+  const [{ data: proj }, tpl] = await Promise.all([
+    supabase.from("projects").select("project_code, customer:customers(name, mobile)").eq("id", projectId).single(),
+    getTemplate("milestone_update"),
+  ]);
+  const cust = proj?.customer as unknown as { name: string; mobile: string } | null;
   const urls = await signedUrls(ms.flatMap((m) => m.milestone_photos.map((p) => p.file_path)));
   const today = todayIST();
   const firstOpen = ms.find((m) => m.status !== "done")?.sequence;
@@ -51,6 +58,11 @@ export async function MilestonesTab({ projectId, canEdit, isAdmin }: { projectId
                 {m.sequence}
               </span>
               <span className="flex-1 text-[14px] font-semibold text-ink">{m.name}</span>
+              {m.status === "done" && cust && (
+                <a href={whatsappLink(cust.mobile, fillTemplate(tpl, { customer: cust.name, project: proj?.project_code, milestone: m.name }))} target="_blank" rel="noreferrer" className="text-[12px] text-solar hover:underline">
+                  Tell customer
+                </a>
+              )}
               <StatusPill tone={late ? "red" : p.tone}>{late ? "Delayed" : p.label}</StatusPill>
             </div>
             <div className="mt-2 grid gap-1 pl-10 text-[12px] text-subtle sm:grid-cols-3">

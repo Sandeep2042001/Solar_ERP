@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { Button, Field } from "@/components/ui";
-import { calcQuote, instalmentAmounts, type InstalmentInput } from "@/lib/quote-calc";
+import { calcQuote, instalmentAmounts, QUOTE_FORMATS, type InstalmentInput } from "@/lib/quote-calc";
 import { formatINR } from "@/lib/format";
 import { TRIGGER_LABEL } from "@/lib/status";
 import type { QuoteContext } from "./data";
@@ -54,6 +54,9 @@ export function QuoteBuilder({
     initial?.siteAddress ?? [ctx.lead.address, ctx.lead.city, ctx.lead.pin].filter(Boolean).join(", "),
   );
   const [packagePricing, setPackagePricing] = useState(initial?.packagePricing ?? false);
+  const [format, setFormat] = useState(
+    initial?.format ?? (ctx.lead.segment !== "residential" ? "ci_boq" : (ctx.bom?.is_dcr ?? true) ? "pm_surya_ghar" : "residential_no_subsidy"),
+  );
   const [lines, setLines] = useState<Line[]>(initial?.lines ?? ctx.bomLines);
   const [discountType, setDiscountType] = useState<"amount" | "percent">(initial?.discountType ?? "amount");
   const [discountValue, setDiscountValue] = useState(initial?.discountValue ?? 0);
@@ -101,6 +104,7 @@ export function QuoteBuilder({
         validUntil,
         siteAddress,
         packagePricing,
+        format,
         discountType,
         discountValue,
         lines,
@@ -130,15 +134,37 @@ export function QuoteBuilder({
           <Field label="Valid until" hint={`Default ${validity} days`}>
             <input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} className="input" />
           </Field>
-          <Field label="PDF layout">
-            <label className="flex h-9 items-center gap-2 text-[13px]">
-              <input type="checkbox" checked={packagePricing} onChange={(e) => setPackagePricing(e.target.checked)} /> Show as package price
+          <Field label="Quotation format">
+            <select value={format} onChange={(e) => setFormat(e.target.value)} className="input">
+              {Object.entries(QUOTE_FORMATS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+            <label className="mt-1 flex items-center gap-2 text-[12px] text-subtle">
+              <input type="checkbox" checked={packagePricing} onChange={(e) => setPackagePricing(e.target.checked)} /> Hide item prices (package price)
             </label>
           </Field>
           <Field label="Site address" className="md:col-span-4">
             <input value={siteAddress} onChange={(e) => setSiteAddress(e.target.value)} className="input" />
           </Field>
-          {!ctx.bom && <p className="text-[13px] text-warning md:col-span-4">No BOM for this lead yet. Add lines by hand, or build the BOM from the survey first.</p>}
+          {!ctx.bom && <p className="text-[13px] text-warning md:col-span-4">No BOM for this lead yet. Add lines by hand, use the per-kW price, or build the BOM from the survey first.</p>}
+          <div className="md:col-span-4">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                const perKw = ctx.settings.default_price_per_kw ?? 55000;
+                setFormat("per_kw");
+                setLines([{ item_id: null, description: `Supply, installation and commissioning of ${kwp} kW ${systemType.replace("_", "-")} rooftop solar system`, make: null, quantity: kwp, unit: "kW", rate: perKw, gst_rate: 8.9 }]);
+              }}
+            >
+              Quick quote: {kwp} kW × ₹{(ctx.settings.default_price_per_kw ?? 55000).toLocaleString("en-IN")}/kW
+            </Button>
+            <span className="ml-2 text-[11px] text-subtle">GST 8.9% = 70% supply at 5% + 30% service at 18% (edit if your CA advises otherwise)</span>
+          </div>
         </section>
 
         <section className="card overflow-x-auto">

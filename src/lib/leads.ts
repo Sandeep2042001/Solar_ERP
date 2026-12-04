@@ -64,6 +64,7 @@ export type LeadRow = {
   follow_up_date: string | null;
   lost_reason: string | null;
   notes: string | null;
+  whatsapp_consent: boolean;
   customer_id: string | null;
   created_at: string;
   created_by: string | null;
@@ -178,6 +179,10 @@ export const leadSchema = z
       .optional()
       .transform((v) => (v ? v : null)),
     notes: optText,
+    whatsapp_consent: z
+      .union([z.literal("on"), z.literal("true"), z.literal(""), z.boolean()])
+      .optional()
+      .transform((v) => v === "on" || v === "true" || v === true),
   })
   .refine((d) => d.follow_up_date, {
     path: ["follow_up_date"],

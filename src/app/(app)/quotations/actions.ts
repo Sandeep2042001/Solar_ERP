@@ -18,6 +18,7 @@ export type QuotePayload = {
   validUntil: string;
   siteAddress: string;
   packagePricing: boolean;
+  format: string;
   discountType: "amount" | "percent" | null;
   discountValue: number;
   lines: { item_id: string | null; description: string; make: string | null; quantity: number; unit: string; rate: number; gst_rate: number }[];
@@ -65,6 +66,7 @@ export async function saveQuotation(p: QuotePayload): Promise<Res & { id?: strin
     kwp: p.kwp,
     system_type: p.systemType,
     package_pricing: p.packagePricing,
+    format: p.format || "pm_surya_ghar",
     place_of_supply: ctx.lead.state_code,
     subtotal: c.subtotal,
     discount_type: p.discountValue > 0 ? p.discountType : null,

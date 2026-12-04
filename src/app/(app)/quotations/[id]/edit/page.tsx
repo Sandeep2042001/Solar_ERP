@@ -37,6 +37,7 @@ export default async function EditQuotationPage({ params }: PageProps<"/quotatio
           validUntil: q.valid_until,
           siteAddress: q.site_address ?? "",
           packagePricing: q.package_pricing,
+          format: q.format,
           discountType: q.discount_type ?? "amount",
           discountValue: Number(q.discount_value),
           lines: (q.quote_lines as L[])

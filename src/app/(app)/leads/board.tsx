@@ -36,7 +36,9 @@ export function LeadBoard({
   today,
   canEdit,
   isAdmin,
+  waTemplate = "",
 }: {
+  waTemplate?: string;
   leads: BoardLead[];
   today: string;
   canEdit: boolean;
@@ -130,7 +132,7 @@ export function LeadBoard({
                             <Phone size={13} />
                           </a>
                           <a
-                            href={whatsappLink(l.mobile)}
+                            href={whatsappLink(l.mobile, waTemplate.replaceAll("{{customer}}", l.name))}
                             target="_blank"
                             rel="noreferrer"
                             className="rounded p-1 text-solar hover:bg-muted"

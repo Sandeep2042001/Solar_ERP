@@ -135,6 +135,18 @@ export async function OverviewTab({ p, user }: { p: ProjectFull; user: CurrentUs
           )}
         </Section>
 
+        <Section title="Certificates & service">
+          {p.commissioning_date ? (
+            <div className="flex flex-wrap gap-2">
+              <a href={`/print/installation-certificate/${p.id}`} target="_blank" className="rounded-md border border-line px-3 py-1.5 text-[12px] font-medium text-primary hover:bg-muted">Installation certificate</a>
+              <a href={`/print/warranty-certificate/${p.id}`} target="_blank" className="rounded-md border border-line px-3 py-1.5 text-[12px] font-medium text-primary hover:bg-muted">Warranty certificate</a>
+              <Link href={`/after-sales/new?project=${p.id}`} className="rounded-md border border-line px-3 py-1.5 text-[12px] font-medium text-primary hover:bg-muted">New service ticket</Link>
+            </div>
+          ) : (
+            <p className="text-[13px] text-subtle">Certificates are available after Testing and commissioning is done.</p>
+          )}
+        </Section>
+
         <section id="closure" className="card p-5">
           <h2 className="mb-2 text-[14px] font-semibold text-ink">Closure</h2>
           {p.status === "closed" ? (

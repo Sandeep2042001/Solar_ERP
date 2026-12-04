@@ -18,6 +18,7 @@ import {
 import { formatDate, formatDateTime, formatINR, formatMobile, formatNumber, todayIST, whatsappLink } from "@/lib/format";
 import { addLeadNote, mergeLead } from "../actions";
 import { StatusControls } from "./status-controls";
+import { fillTemplate, getTemplate } from "@/lib/wa";
 import { ScheduleSurvey } from "./schedule-survey";
 import { pill, QUOTE_STATUS, SURVEY_STATUS } from "@/lib/status";
 import { usersWithRole } from "@/lib/masters";
@@ -79,7 +80,8 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
       : Promise.resolve({ data: [] as { id: string; customer_name: string; status: string; created_at: string }[] }),
   ]);
 
-  const engineers = await usersWithRole("survey");
+  const [engineers, waTpl] = await Promise.all([usersWithRole("survey"), getTemplate("lead_followup")]);
+  const waText = fillTemplate(waTpl, { customer: lead.customer_name });
   const today = todayIST();
   const isOpen = OPEN_STATUSES.includes(lead.status);
   const overdue = isOpen && lead.follow_up_date && lead.follow_up_date < today;
@@ -88,7 +90,7 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
   const moves = canEdit ? allowedNextStatuses(lead.status, user.isAdmin) : [];
 
   const info: [string, React.ReactNode][] = [
-    [en.lead.mobile, <Mono key="m">{formatMobile(lead.mobile)}</Mono>],
+    [en.lead.mobile, <span key="m"><Mono>{formatMobile(lead.mobile)}</Mono> <span className="text-[11px] text-subtle">· WhatsApp {lead.whatsapp_consent ? "agreed" : "not agreed"}</span></span>],
     [en.lead.altMobile, lead.alt_mobile ? <Mono key="a">{formatMobile(lead.alt_mobile)}</Mono> : "—"],
     [en.lead.email, lead.email ?? "—"],
     [en.lead.address, [lead.address, lead.city, lead.district, lead.state?.name, lead.pin].filter(Boolean).join(", ") || "—"],
@@ -139,7 +141,7 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
           <a href={`tel:+91${lead.mobile}`} className={buttonClass("secondary", "sm")}>
             <Phone size={14} /> Call
           </a>
-          <a href={whatsappLink(lead.mobile)} target="_blank" rel="noreferrer" className={buttonClass("secondary", "sm")}>
+          <a href={whatsappLink(lead.mobile, waText)} target="_blank" rel="noreferrer" className={buttonClass("secondary", "sm")}>
             <MessageCircle size={14} className="text-solar" /> WhatsApp
           </a>
           {canEdit && (

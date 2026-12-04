@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatINR, todayIST } from "@/lib/format";
 import { INSTALMENT_STATUS, LOAN_STATUS, PAYMENT_MODE, pill, RECEIPT_MODE, TRIGGER_LABEL } from "@/lib/status";
 import { createInvoice, recordReceipt, saveLoan } from "@/app/(app)/payments/actions";
+import { fillTemplate, getTemplate } from "@/lib/wa";
+import { whatsappLink } from "@/lib/format";
 
 type Inst = {
   id: string; description: string; payer: string; trigger: string; milestone_code: string | null; amount_due: number;
@@ -18,7 +20,7 @@ export async function PaymentsPanel({ projectId, back }: { projectId: string; ba
   const supabase = await createClient();
   const ret = back ?? `/projects/${projectId}?tab=payments`;
   const [{ data: p }, { data: inst }, { data: receipts }, { data: loan }, { data: invoice }, { data: financiers }, { data: sub }] = await Promise.all([
-    supabase.from("projects").select("payment_mode, status, commissioning_date, contract_value").eq("id", projectId).single(),
+    supabase.from("projects").select("project_code, payment_mode, status, commissioning_date, contract_value, customer:customers(name, mobile)").eq("id", projectId).single(),
     supabase.from("instalments_v").select("*").eq("project_id", projectId).order("sort_order"),
     supabase.from("receipts").select("id, receipt_no, receipt_date, mode, reference, amount").eq("project_id", projectId).eq("is_deleted", false).order("receipt_date", { ascending: false }),
     supabase.from("loans").select("*, financier:financiers(name)").eq("project_id", projectId).maybeSingle(),
@@ -27,6 +29,9 @@ export async function PaymentsPanel({ projectId, back }: { projectId: string; ba
     supabase.from("subsidies").select("stage").eq("project_id", projectId).maybeSingle(),
   ]);
   const rows = (inst ?? []) as Inst[];
+  const cust = (p?.customer as unknown as { name: string; mobile: string } | null) ?? null;
+  const [tRcpt, tInv, tRem] = await Promise.all([getTemplate("receipt_share"), getTemplate("invoice_share"), getTemplate("payment_reminder")]);
+  const wa = (text: string) => (cust ? whatsappLink(cust.mobile, text) : "#");
   const canPay = can(user, "payments", "create");
   const due = rows.reduce((s, i) => s + Number(i.amount_due), 0);
   const received = rows.reduce((s, i) => s + Number(i.amount_received), 0);
@@ -61,7 +66,12 @@ export async function PaymentsPanel({ projectId, back }: { projectId: string; ba
                 <Td right>{formatINR(i.amount_due)}</Td>
                 <Td right>{formatINR(i.amount_received)}</Td>
                 <Td right>{formatINR(i.balance)}</Td>
-                <Td>{t2wait ? <StatusPill tone="gray">Waiting for WCR / SO</StatusPill> : <StatusPill tone={st.tone}>{st.label}</StatusPill>}</Td>
+                <Td>
+                  {t2wait ? <StatusPill tone="gray">Waiting for WCR / SO</StatusPill> : <StatusPill tone={st.tone}>{st.label}</StatusPill>}
+                  {i.payer === "customer" && ["due", "overdue", "partially_paid"].includes(i.status) && (
+                    <a href={wa(fillTemplate(tRem, { customer: cust?.name, amount: formatINR(i.balance), project: p?.project_code }))} target="_blank" rel="noreferrer" className="ml-2 text-[11px] text-solar hover:underline">Remind</a>
+                  )}
+                </Td>
               </tr>
             );
           })}
@@ -126,6 +136,7 @@ export async function PaymentsPanel({ projectId, back }: { projectId: string; ba
                   {formatDate(r.receipt_date)} · {RECEIPT_MODE[r.mode]} {r.reference ? `· ${r.reference}` : ""}
                 </span>
                 <span className="tabular font-semibold">{formatINR(r.amount)}</span>
+                <a href={wa(fillTemplate(tRcpt, { customer: cust?.name, amount: formatINR(r.amount), receipt: r.receipt_no, date: formatDate(r.receipt_date) }))} target="_blank" rel="noreferrer" className="text-[12px] text-solar hover:underline">WhatsApp</a>
               </li>
             ))}
             {!receipts?.length && <li className="py-2 text-subtle">No receipts yet.</li>}
@@ -140,6 +151,7 @@ export async function PaymentsPanel({ projectId, back }: { projectId: string; ba
               </a>
               <span>{formatDate(invoice.invoice_date)}</span>
               <span className="tabular font-semibold">{formatINR(invoice.total_value)}</span>
+              <a href={wa(fillTemplate(tInv, { customer: cust?.name, invoice: invoice.invoice_no, amount: formatINR(invoice.total_value), balance: formatINR(outstanding) }))} target="_blank" rel="noreferrer" className="text-[12px] text-solar hover:underline">WhatsApp</a>
             </div>
           ) : (
             <>

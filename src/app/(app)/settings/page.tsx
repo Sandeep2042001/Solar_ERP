@@ -128,6 +128,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
             </>
           )}
           <Link href="/settings/bom-templates" className="block rounded px-3 py-1.5 text-[13px] text-ink hover:bg-muted">BOM templates</Link>
+          <Link href="/settings/quotation-images" className="block rounded px-3 py-1.5 text-[13px] text-ink hover:bg-muted">Quotation images</Link>
         </nav>
         <div className="min-w-0">{body}</div>
       </div>

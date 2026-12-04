@@ -235,3 +235,18 @@ export async function saveBomTemplate(formData: FormData) {
   revalidatePath("/settings/bom-templates");
   goBack("/settings/bom-templates");
 }
+
+export async function addQuotationAsset(kind: string, roofType: string | null, path: string) {
+  await getCurrentUser();
+  const supabase = await createClient();
+  const { error } = await supabase.from("quotation_assets").insert({ kind, roof_type: roofType, file_path: path });
+  revalidatePath("/settings/quotation-images");
+  if (error) return { error: error.message };
+}
+
+export async function deleteQuotationAsset(formData: FormData) {
+  await getCurrentUser();
+  const supabase = await createClient();
+  await supabase.from("quotation_assets").delete().eq("id", String(formData.get("id")));
+  revalidatePath("/settings/quotation-images");
+}

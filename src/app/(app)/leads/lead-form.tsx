@@ -206,6 +206,9 @@ export function LeadForm({
           <Field label={en.lead.followUp} required error={err.follow_up_date}>
             <input name="follow_up_date" type="date" defaultValue={val("follow_up_date")} className="input" />
           </Field>
+          <label className="flex items-center gap-2 text-[13px] md:col-span-3">
+            <input type="checkbox" name="whatsapp_consent" defaultChecked={val("whatsapp_consent") === "true"} /> Customer agreed to receive WhatsApp messages
+          </label>
           <Field label={en.lead.notes} error={err.notes} className="md:col-span-3">
             <textarea name="notes" rows={3} defaultValue={val("notes")} className="input" />
           </Field>

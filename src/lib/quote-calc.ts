@@ -69,3 +69,16 @@ export function calcQuote(input: {
 export function instalmentAmounts(rows: InstalmentInput[], grandTotal: number): number[] {
   return rows.map((r) => r2(r.mode === "percent" ? (grandTotal * r.value) / 100 : r.value));
 }
+
+export const QUOTE_FORMATS: Record<string, string> = {
+  pm_surya_ghar: "PM Surya Ghar (residential, with subsidy)",
+  residential_no_subsidy: "Residential (no subsidy)",
+  ci_boq: "Commercial & industrial, itemised BOQ",
+  per_kw: "Per-kW lump sum",
+  proforma: "Proforma invoice style",
+  hindi: "Residential rooftop (Hindi)",
+  off_grid: "Off-grid with battery",
+  hybrid: "Hybrid system",
+  epc_turnkey: "EPC turnkey with scope of work",
+  two_option: "Two-option comparison",
+};

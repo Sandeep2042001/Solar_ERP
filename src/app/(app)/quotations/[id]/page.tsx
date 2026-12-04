@@ -12,6 +12,7 @@ import { formatDate, formatINR, formatNumber, whatsappLink } from "@/lib/format"
 import { pill, QUOTE_STATUS, SYSTEM_TYPE, TRIGGER_LABEL } from "@/lib/status";
 import { approveQuotation, rejectQuotation, reviseQuotation, sendQuotation } from "../actions";
 import { AcceptDialog } from "./accept-dialog";
+import { fillTemplate, getTemplate } from "@/lib/wa";
 
 export const metadata: Metadata = { title: "Quotation" };
 
@@ -41,7 +42,7 @@ export default async function QuotationPage({ params, searchParams }: PageProps<
   const lines = (q.quote_lines as L[]).sort((a, b) => a.sort_order - b.sort_order);
   const inst = (q.quote_instalments as I[]).sort((a, b) => a.sort_order - b.sort_order);
   const label = `${q.quote_no}-R${q.version}`;
-  const shareText = `Dear ${q.lead.customer_name}, your solar quotation ${label} for ${q.kwp} kWp: grand total ${formatINR(q.grand_total)}, expected subsidy ${formatINR(q.total_subsidy)}, effective cost ${formatINR(q.net_customer_cost)}. Valid till ${formatDate(q.valid_until)}. - Padmanaabh Solar Solutions`;
+  const shareText = fillTemplate(await getTemplate("quote_share"), { customer: q.lead.customer_name, quote: label, kw: q.kwp, amount: formatINR(q.grand_total), subsidy: formatINR(q.total_subsidy), net: formatINR(q.net_customer_cost), date: formatDate(q.valid_until) });
 
   return (
     <>
