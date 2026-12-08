@@ -63,14 +63,12 @@ export default async function QuotationPrint({ params }: PageProps<"/print/quota
   const t = f === "hindi" ? HI : EN;
   const withSubsidy = ["pm_surya_ghar", "hindi"].includes(f) && Number(q.total_subsidy) > 0;
   const showHsn = f === "ci_boq" || f === "proforma" || f === "epc_turnkey";
-  const hidePrices = q.package_pricing || f === "per_kw";
   type L = { id: string; item_id: string | null; description: string; make: string | null; quantity: number; unit: string; rate: number; gst_rate: number; amount: number; sort_order: number };
   type I = { id: string; name: string; payer: string; amount: number; trigger: string; milestone_code: string | null; sort_order: number };
   const lines = (q.quote_lines as L[]).sort((a, b) => a.sort_order - b.sort_order);
   const { data: hsn } = showHsn ? await supabase.from("items").select("id, hsn").in("id", lines.map((l) => l.item_id).filter(Boolean) as string[]) : { data: [] };
   const hsnOf = (iid: string | null) => (hsn ?? []).find((h) => h.id === iid)?.hsn ?? "";
   const inst = (q.quote_instalments as I[]).sort((a, b) => a.sort_order - b.sort_order);
-  const taxable = Number(q.subtotal) - Number(q.discount_amount);
 
   return (
     <>
@@ -95,58 +93,40 @@ export default async function QuotationPrint({ params }: PageProps<"/print/quota
         </div>
       </div>
 
-      {f === "per_kw" ? (
-        <table className="mb-4 w-full border-collapse">
-          <thead><tr className="bg-navy text-white"><th className="p-2 text-left">{t.item}</th><th className="p-2 text-right">{t.amount}</th></tr></thead>
-          <tbody>
-            <tr className="border-b border-line">
-              <td className="p-2">
-                <b>{formatNumber(q.kwp)} kW</b> × {formatINR(taxable / Number(q.kwp))} {t.perkw}
-                <div className="text-[11px] text-subtle">{lines.map((l) => l.description).join(" · ")}</div>
-              </td>
-              <td className="p-2 text-right">{formatINR(taxable)}</td>
+      {/* Item list without any per-item price: name, make, quantity only. */}
+      <table className="mb-4 w-full border-collapse">
+        <thead>
+          <tr className="bg-navy text-white">
+            <th className="w-10 p-2 text-left">#</th>
+            <th className="p-2 text-left">{t.item}</th>
+            <th className="p-2 text-left">{t.make}</th>
+            {showHsn && <th className="p-2 text-left">{t.hsn}</th>}
+            <th className="p-2 text-right">{t.qty}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map((l, i) => (
+            <tr key={l.id} className="border-b border-line">
+              <td className="p-2 text-subtle">{i + 1}</td>
+              <td className="p-2">{l.description}</td>
+              <td className="p-2">{l.make ?? ""}</td>
+              {showHsn && <td className="p-2">{hsnOf(l.item_id)}</td>}
+              <td className="p-2 text-right">{formatNumber(l.quantity)} {l.unit}</td>
             </tr>
-          </tbody>
-        </table>
-      ) : (
-        <table className="mb-4 w-full border-collapse">
-          <thead>
-            <tr className="bg-navy text-white">
-              <th className="p-2 text-left">{t.item}</th>
-              <th className="p-2 text-left">{t.make}</th>
-              {showHsn && <th className="p-2 text-left">{t.hsn}</th>}
-              <th className="p-2 text-right">{t.qty}</th>
-              {!hidePrices && <><th className="p-2 text-right">{t.rate}</th><th className="p-2 text-right">{t.gst}</th><th className="p-2 text-right">{t.amount}</th></>}
-            </tr>
-          </thead>
-          <tbody>
-            {lines.map((l) => (
-              <tr key={l.id} className="border-b border-line">
-                <td className="p-2">{l.description}</td>
-                <td className="p-2">{l.make ?? ""}</td>
-                {showHsn && <td className="p-2">{hsnOf(l.item_id)}</td>}
-                <td className="p-2 text-right">{formatNumber(l.quantity)} {l.unit}</td>
-                {!hidePrices && <><td className="p-2 text-right">{formatINR(l.rate)}</td><td className="p-2 text-right">{formatNumber(l.gst_rate)}%</td><td className="p-2 text-right">{formatINR(l.amount)}</td></>}
-              </tr>
-            ))}
-            {hidePrices && <tr className="font-semibold"><td className="p-2" colSpan={showHsn ? 3 : 2}>{t.package}</td><td className="p-2 text-right">{formatINR(taxable)}</td></tr>}
-          </tbody>
-        </table>
-      )}
+          ))}
+          <tr className="text-[11px] text-subtle">
+            <td className="p-2" colSpan={showHsn ? 5 : 4}>{f === "hindi" ? `कुल ${lines.length} आइटम` : `Total ${lines.length} items`}</td>
+          </tr>
+        </tbody>
+      </table>
 
       <div className="mb-4 flex justify-end">
-        <table className="w-[320px]"><tbody>
-          <tr><td className="py-0.5">{t.subtotal}</td><td className="text-right">{formatINR(q.subtotal)}</td></tr>
-          {Number(q.discount_amount) > 0 && <tr><td className="py-0.5">{t.discount}</td><td className="text-right">− {formatINR(q.discount_amount)}</td></tr>}
-          {Number(q.igst) > 0 ? <tr><td className="py-0.5">IGST</td><td className="text-right">{formatINR(q.igst)}</td></tr> : (
-            <><tr><td className="py-0.5">CGST</td><td className="text-right">{formatINR(q.cgst)}</td></tr><tr><td className="py-0.5">SGST</td><td className="text-right">{formatINR(q.sgst)}</td></tr></>
-          )}
-          <tr className="border-t-2 border-navy text-[14px] font-bold"><td className="py-1">{t.grand}</td><td className="text-right">{formatINR(q.grand_total)}</td></tr>
+        <table className="w-[340px]"><tbody>
+          <tr className="border-t-2 border-navy text-[14px] font-bold"><td className="py-1.5">{t.grand} {f === "hindi" ? "(GST सहित)" : "(incl. GST)"}</td><td className="text-right">{formatINR(q.grand_total)}</td></tr>
           {withSubsidy && (
             <>
-              <tr><td className="py-0.5">{t.central}</td><td className="text-right">− {formatINR(q.central_subsidy)}</td></tr>
-              {Number(q.state_subsidy) > 0 && <tr><td className="py-0.5">{t.state}</td><td className="text-right">− {formatINR(q.state_subsidy)}</td></tr>}
-              <tr className="bg-solar/10 font-semibold text-cta"><td className="p-1">{t.effective}</td><td className="p-1 text-right">{formatINR(q.net_customer_cost)}</td></tr>
+              <tr><td className="py-1">{f === "hindi" ? "सब्सिडी राशि" : "Subsidy amount"}</td><td className="text-right">− {formatINR(q.total_subsidy)}</td></tr>
+              <tr className="bg-solar/10 text-[14px] font-bold text-cta"><td className="p-1.5">{t.effective}</td><td className="p-1.5 text-right">{formatINR(q.net_customer_cost)}</td></tr>
             </>
           )}
         </tbody></table>
