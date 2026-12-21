@@ -20,6 +20,7 @@ export const en = {
     vendorBills: "Vendor bills",
     reports: "Reports",
     inventory: "Inventory",
+    installation: "Installation proof",
     afterSales: "After-sales",
     attendance: "Attendance",
     help: "User guide",

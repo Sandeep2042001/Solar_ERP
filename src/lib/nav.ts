@@ -26,6 +26,7 @@ export const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
     title: "Execution",
     items: [
       { href: "/projects", label: "nav.projects", icon: "SunMedium", module: "projects", ready: true },
+      { href: "/installation-approvals", label: "nav.installation", icon: "CameraCheck", module: "installation", ready: true },
       { href: "/purchase", label: "nav.procurement", icon: "ShoppingCart", module: "procurement", ready: true },
       { href: "/vendors", label: "nav.vendors", icon: "Building2", module: "procurement", ready: true },
       { href: "/site-material", label: "nav.grn", icon: "PackageCheck", module: "grn", ready: true },

@@ -116,6 +116,25 @@ export const CLAIM_STATUS: Map = {
   closed: { label: "Closed", tone: "gray" },
 };
 
+export const REPORT_STATUS: Map = {
+  draft: { label: "Draft", tone: "gray" },
+  submitted: { label: "Waiting for approval", tone: "amber" },
+  approved: { label: "Approved", tone: "green" },
+  changes_requested: { label: "Changes needed", tone: "red" },
+};
+
+export const PROOF_KINDS: [string, string, boolean][] = [
+  ["panels", "Solar panels", true],
+  ["inverter", "Inverter", true],
+  ["meter", "Net meter", true],
+  ["structure", "Mounting structure", false],
+  ["acdb_dcdb", "ACDB / DCDB", false],
+  ["earthing", "Earthing & lightning arrester", false],
+  ["wiring", "Cabling / wiring", false],
+  ["site", "Full site view", false],
+  ["other", "Other", false],
+];
+
 export const PAYMENT_MODE: Record<string, string> = {
   self_funded: "Self-funded",
   bank_loan: "Bank loan",

@@ -15,6 +15,7 @@ import { MaterialsTab } from "./materials-tab";
 import { DocumentsTab } from "./documents-tab";
 import { CostsTab } from "./costs-tab";
 import { ActivityTab } from "./activity-tab";
+import { InstallationTab } from "./installation-tab";
 import { SubsidyPanel } from "@/components/modules/subsidy-panel";
 import { PaymentsPanel } from "@/components/modules/payments-panel";
 
@@ -86,6 +87,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
     { key: "overview", label: "Overview" },
     { key: "milestones", label: "Milestones" },
     { key: "materials", label: "Materials" },
+    { key: "installation", label: "Installation proof" },
     { key: "subsidy", label: "Subsidy" },
     { key: "payments", label: "Payments" },
     { key: "documents", label: "Documents" },
@@ -161,6 +163,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
       {tab === "documents" && <DocumentsTab projectId={id} canEdit={can(user, "projects", "edit") || can(user, "subsidy", "edit")} />}
       {tab === "costs" && <CostsTab projectId={id} canEdit={can(user, "projects", "edit")} />}
       {tab === "activity" && <ActivityTab projectId={id} />}
+      {tab === "installation" && <InstallationTab projectId={id} canCreate={can(user, "installation", "create")} />}
     </>
   );
 }

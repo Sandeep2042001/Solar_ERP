@@ -9,6 +9,7 @@ import {
   BarChart3,
   BookOpen,
   Building2,
+  Camera,
   MapPinCheck,
   Warehouse,
   Wrench,
@@ -33,9 +34,11 @@ import { t } from "@/i18n/en";
 import type { NavItem } from "@/lib/nav";
 
 const ICONS: Record<string, LucideIcon> = {
+  CameraCheck: Camera,
   BarChart3,
   BookOpen,
   Building2,
+  Camera,
   MapPinCheck,
   Warehouse,
   Wrench,
