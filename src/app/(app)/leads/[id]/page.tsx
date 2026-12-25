@@ -86,7 +86,8 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
   const isOpen = OPEN_STATUSES.includes(lead.status);
   const overdue = isOpen && lead.follow_up_date && lead.follow_up_date < today;
   const canEdit = can(user, "leads", "edit");
-  const next = nextAction(lead.status, id);
+  const openQuote = (quotes.data ?? []).find((q) => q.status === "sent" || q.status === "negotiation");
+  const next = nextAction(lead.status, id, openQuote?.id);
   const moves = canEdit ? allowedNextStatuses(lead.status, user.isAdmin) : [];
 
   const info: [string, React.ReactNode][] = [
@@ -178,6 +179,7 @@ export default async function LeadDetailPage({ params, searchParams }: PageProps
               current={lead.status}
               moves={moves}
               next={next}
+              acceptHref={openQuote ? `/quotations/${openQuote.id}?accept=1` : null}
             />
           )}
         </div>

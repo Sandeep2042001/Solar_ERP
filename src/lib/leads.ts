@@ -80,7 +80,11 @@ export function allowedNextStatuses(current: LeadStatus, isAdmin: boolean): Lead
 }
 
 /** The one obvious next step for a lead (shown as the "next action" button). */
-export function nextAction(status: LeadStatus, leadId: string): { label: string; to?: LeadStatus; href?: string } | null {
+export function nextAction(status: LeadStatus, leadId: string, openQuoteId?: string | null): { label: string; to?: LeadStatus; href?: string } | null {
+  // A sent / negotiation quotation can be accepted straight away.
+  if ((status === "quote_sent" || status === "negotiation") && openQuoteId) {
+    return { label: "Mark accepted", href: `/quotations/${openQuoteId}?accept=1` };
+  }
   switch (status) {
     case "new":
       return { label: "Mark contacted", to: "contacted" };

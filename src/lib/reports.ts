@@ -98,7 +98,7 @@ export const REPORTS: Def[] = [
         rows: [
           { metric: "Quotations sent", value: total },
           { metric: "Accepted", value: won },
-          { metric: "Rejected", value: by(["rejected"]).length },
+          { metric: "Lost", value: by(["rejected"]).length },
           { metric: "Expired", value: by(["expired"]).length },
           { metric: "Win rate %", value: total ? r2((won / total) * 100) : 0 },
         ],

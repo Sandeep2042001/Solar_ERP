@@ -40,3 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.example
+
+# Handover docs contain login details: keep them local only
+docs/testing-guide.html
+docs/Solar-ERP-Testing-Guide.pdf
+docs/logo.png
+docs/*.png

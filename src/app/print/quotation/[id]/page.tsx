@@ -63,6 +63,9 @@ export default async function QuotationPrint({ params }: PageProps<"/print/quota
   const t = f === "hindi" ? HI : EN;
   const withSubsidy = ["pm_surya_ghar", "hindi"].includes(f) && Number(q.total_subsidy) > 0;
   const showHsn = f === "ci_boq" || f === "proforma" || f === "epc_turnkey";
+  // "Show item prices" checkbox on the quotation (stored as package_pricing = hide prices).
+  const showPrices = !q.package_pricing;
+  const cols = 4 + (showHsn ? 1 : 0) + (showPrices ? 3 : 0);
   type L = { id: string; item_id: string | null; description: string; make: string | null; quantity: number; unit: string; rate: number; gst_rate: number; amount: number; sort_order: number };
   type I = { id: string; name: string; payer: string; amount: number; trigger: string; milestone_code: string | null; sort_order: number };
   const lines = (q.quote_lines as L[]).sort((a, b) => a.sort_order - b.sort_order);
@@ -93,7 +96,7 @@ export default async function QuotationPrint({ params }: PageProps<"/print/quota
         </div>
       </div>
 
-      {/* Item list without any per-item price: name, make, quantity only. */}
+      {/* Item list. Rates and amounts only when "Show item prices" is ticked on the quotation. */}
       <table className="mb-4 w-full border-collapse">
         <thead>
           <tr className="bg-navy text-white">
@@ -102,6 +105,13 @@ export default async function QuotationPrint({ params }: PageProps<"/print/quota
             <th className="p-2 text-left">{t.make}</th>
             {showHsn && <th className="p-2 text-left">{t.hsn}</th>}
             <th className="p-2 text-right">{t.qty}</th>
+            {showPrices && (
+              <>
+                <th className="p-2 text-right">{t.rate}</th>
+                <th className="p-2 text-right">{t.gst}</th>
+                <th className="p-2 text-right">{t.amount}</th>
+              </>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -112,16 +122,37 @@ export default async function QuotationPrint({ params }: PageProps<"/print/quota
               <td className="p-2">{l.make ?? ""}</td>
               {showHsn && <td className="p-2">{hsnOf(l.item_id)}</td>}
               <td className="p-2 text-right">{formatNumber(l.quantity)} {l.unit}</td>
+              {showPrices && (
+                <>
+                  <td className="p-2 text-right">{formatINR(l.rate)}</td>
+                  <td className="p-2 text-right">{formatNumber(l.gst_rate)}%</td>
+                  <td className="p-2 text-right">{formatINR(l.amount)}</td>
+                </>
+              )}
             </tr>
           ))}
           <tr className="text-[11px] text-subtle">
-            <td className="p-2" colSpan={showHsn ? 5 : 4}>{f === "hindi" ? `कुल ${lines.length} आइटम` : `Total ${lines.length} items`}</td>
+            <td className="p-2" colSpan={cols}>{f === "hindi" ? `कुल ${lines.length} आइटम` : `Total ${lines.length} items`}</td>
           </tr>
         </tbody>
       </table>
 
       <div className="mb-4 flex justify-end">
         <table className="w-[340px]"><tbody>
+          {showPrices && (
+            <>
+              <tr><td className="py-1">{t.subtotal}</td><td className="text-right">{formatINR(q.subtotal)}</td></tr>
+              {Number(q.discount_amount) > 0 && <tr><td className="py-1">{t.discount}</td><td className="text-right">− {formatINR(q.discount_amount)}</td></tr>}
+              {Number(q.igst) > 0 ? (
+                <tr><td className="py-1">IGST</td><td className="text-right">{formatINR(q.igst)}</td></tr>
+              ) : (
+                <>
+                  <tr><td className="py-1">CGST</td><td className="text-right">{formatINR(q.cgst)}</td></tr>
+                  <tr><td className="py-1">SGST</td><td className="text-right">{formatINR(q.sgst)}</td></tr>
+                </>
+              )}
+            </>
+          )}
           <tr className="border-t-2 border-navy text-[14px] font-bold"><td className="py-1.5">{t.grand} {f === "hindi" ? "(GST सहित)" : "(incl. GST)"}</td><td className="text-right">{formatINR(q.grand_total)}</td></tr>
           {withSubsidy && (
             <>

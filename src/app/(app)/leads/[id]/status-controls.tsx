@@ -14,12 +14,14 @@ export function StatusControls({
   current,
   moves,
   next,
+  acceptHref = null,
 }: {
   leadId: string;
   leadName: string;
   current: LeadStatus;
   moves: LeadStatus[];
   next: { label: string; to?: LeadStatus; href?: string } | null;
+  acceptHref?: string | null;
 }) {
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
@@ -59,6 +61,11 @@ export function StatusControls({
       )}
       {open && (
         <div className="card absolute right-0 top-10 z-20 w-48 py-1 shadow-lg">
+          {acceptHref && (
+            <Link href={acceptHref} className="block w-full px-3 py-1.5 text-left text-[13px] font-medium text-cta hover:bg-muted">
+              Accepted (start project)
+            </Link>
+          )}
           {moves.map((s) => (
             <button
               key={s}

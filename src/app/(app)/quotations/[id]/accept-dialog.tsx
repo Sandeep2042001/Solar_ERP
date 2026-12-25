@@ -12,20 +12,22 @@ export function AcceptDialog({
   managers,
   financiers,
   firstInstalment,
+  defaultOpen = false,
 }: {
   quoteId: string;
   grandTotal: number;
   managers: Option[];
   financiers: Option[];
   firstInstalment: number;
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [mode, setMode] = useState("self_funded");
   const [state, action, pending] = useActionState(acceptQuotation, {});
   if (!open)
     return (
       <Button size="sm" onClick={() => setOpen(true)}>
-        Accept & convert to order
+        Mark as Accepted
       </Button>
     );
   return (
@@ -39,7 +41,7 @@ export function AcceptDialog({
       >
         <input type="hidden" name="id" value={quoteId} />
         <div>
-          <h3 className="text-[16px] font-semibold text-ink">Convert to order</h3>
+          <h3 className="text-[16px] font-semibold text-ink">Customer accepted: start the project</h3>
           <p className="text-[12px] text-subtle">
             Creates the project, payment schedule, subsidy record, loan record (if loan) and a purchase requisition. Grand total {formatINR(grandTotal)}.
           </p>

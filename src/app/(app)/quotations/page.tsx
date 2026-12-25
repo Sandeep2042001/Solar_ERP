@@ -39,7 +39,7 @@ export default async function QuotationsPage({ searchParams }: PageProps<"/quota
   };
   const rows = (data ?? []) as unknown as Row[];
   const { data: sales } = await supabase.from("profiles").select("id, full_name").eq("is_active", true).order("full_name");
-  const open = rows.filter((r) => ["sent", "pending_approval"].includes(r.status));
+  const open = rows.filter((r) => ["sent", "negotiation", "pending_approval"].includes(r.status));
 
   return (
     <>

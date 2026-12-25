@@ -76,7 +76,7 @@ export const en = {
       survey_scheduled: "Survey Scheduled",
       quote_sent: "Quote Sent",
       negotiation: "Negotiation",
-      won: "Won",
+      won: "Accepted",
       lost: "Lost",
       junk: "Junk",
     },

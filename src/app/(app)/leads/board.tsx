@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
 import clsx from "clsx";
 import { MapPin, MessageCircle, Phone } from "lucide-react";
@@ -48,6 +49,7 @@ export function LeadBoard({
   const [optimistic, moveLead] = useOptimistic(leads, (state, m: { id: string; status: LeadStatus }) =>
     state.map((l) => (l.id === m.id ? { ...l, status: m.status } : l)),
   );
+  const router = useRouter();
   const [, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState<BoardLead | null>(null);
@@ -57,7 +59,8 @@ export function LeadBoard({
     setError(null);
     if (lead.status === to) return;
     if (to === "won") {
-      setError("Won is set automatically when the customer accepts a quotation.");
+      // Accepting needs the quotation's order details (payment mode, advance), so open the lead.
+      router.push(`/leads/${lead.id}`);
       return;
     }
     if (!allowedNextStatuses(lead.status, isAdmin).includes(to)) {

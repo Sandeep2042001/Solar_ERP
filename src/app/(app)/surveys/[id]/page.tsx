@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, Phone } from "lucide-react";
 import { ButtonLink, StatusPill, buttonClass } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/ui/extra";
-import { Section } from "@/components/ui/table";
+import { Alert, Section } from "@/components/ui/table";
 import { can, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { signedUrls } from "@/lib/files";
@@ -73,6 +73,14 @@ export default async function SurveyPage({ params }: PageProps<"/surveys/[id]">)
         </div>
       </div>
 
+      {s.status === "completed" && !bom && can(user, "survey", "edit") && (
+        <Alert tone="amber">
+          Survey is completed but the BOM is not saved yet. Make the BOM next: its items and quantities go into the quotation automatically.{" "}
+          <Link href={`/surveys/${id}/bom`} className="font-semibold underline">
+            Make BOM now
+          </Link>
+        </Alert>
+      )}
       <div className="space-y-5">
         <SurveyPhotos
           surveyId={id}

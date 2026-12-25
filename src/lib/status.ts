@@ -13,8 +13,9 @@ export const QUOTE_STATUS: Map = {
   draft: { label: "Draft", tone: "gray" },
   pending_approval: { label: "Pending approval", tone: "amber" },
   sent: { label: "Sent", tone: "blue" },
+  negotiation: { label: "Negotiation", tone: "amber" },
   accepted: { label: "Accepted", tone: "green" },
-  rejected: { label: "Rejected", tone: "red" },
+  rejected: { label: "Lost", tone: "red" },
   expired: { label: "Expired", tone: "red" },
   revised: { label: "Revised", tone: "gray" },
 };

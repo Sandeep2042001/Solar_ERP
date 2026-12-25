@@ -3,14 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/ui";
+import { Alert } from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { BomEditor, type BomItem, type BomTemplate } from "./bom-editor";
 
 export const metadata: Metadata = { title: "Design & BOM" };
 
-export default async function BomPage({ params }: PageProps<"/surveys/[id]/bom">) {
+export default async function BomPage({ params, searchParams }: PageProps<"/surveys/[id]/bom">) {
   const { id } = await params;
+  const fromSurvey = (await searchParams).from === "survey";
   await requirePermission("survey", "edit");
   const supabase = await createClient();
   const { data: s } = await supabase.from("surveys").select("id, lead_id, recommended_kwp, lead:leads(customer_name)").eq("id", id).maybeSingle();
@@ -43,6 +45,7 @@ export default async function BomPage({ params }: PageProps<"/surveys/[id]/bom">
         title={`Design & BOM · ${lead.customer_name}`}
         subtitle="Pick a template by system type and size, then edit the lines. The approved BOM feeds the quotation, purchase and project costing."
       />
+      {fromSurvey && <Alert tone="green">Survey completed. Now pick the template and save the BOM. Use &quot;Save &amp; create quotation&quot; to open the quotation with these items already filled.</Alert>}
       <BomEditor
         leadId={s.lead_id}
         surveyId={id}

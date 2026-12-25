@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { usersWithRole } from "@/lib/masters";
 import { formatDate, formatINR, formatNumber, whatsappLink } from "@/lib/format";
 import { pill, QUOTE_STATUS, SYSTEM_TYPE, TRIGGER_LABEL } from "@/lib/status";
-import { approveQuotation, rejectQuotation, reviseQuotation, sendQuotation } from "../actions";
+import { approveQuotation, closeQuotation, markNegotiation, reviseQuotation, sendQuotation } from "../actions";
 import { AcceptDialog } from "./accept-dialog";
 import { fillTemplate, getTemplate } from "@/lib/wa";
 
@@ -63,7 +63,8 @@ export default async function QuotationPage({ params, searchParams }: PageProps<
             <Link href={`/leads/${q.lead.id}`} className="text-primary hover:underline">
               {q.lead.customer_name}
             </Link>{" "}
-            · {formatNumber(q.kwp)} kWp {SYSTEM_TYPE[q.system_type]} · {q.salesperson?.full_name} · valid till {formatDate(q.valid_until)}
+            · {formatNumber(q.kwp)} kWp {SYSTEM_TYPE[q.system_type]} · {q.salesperson?.full_name} · valid till {formatDate(q.valid_until)} · PDF{" "}
+            {q.package_pricing ? "hides item prices" : "shows item prices"}
           </div>
           {(versions ?? []).length > 1 && (
             <div className="mt-2 flex flex-wrap gap-1 text-[12px]">
@@ -104,7 +105,7 @@ export default async function QuotationPage({ params, searchParams }: PageProps<
               <ConfirmSubmit message={`Approve discount of ${formatINR(q.discount_amount)} and send?`}>Approve discount & send</ConfirmSubmit>
             </form>
           )}
-          {canEdit && ["sent", "pending_approval", "rejected", "expired"].includes(q.status) && (
+          {canEdit && ["sent", "negotiation", "pending_approval", "rejected", "expired"].includes(q.status) && (
             <form action={reviseQuotation}>
               <input type="hidden" name="id" value={id} />
               <ConfirmSubmit message="Create a new revision? This version becomes read-only." variant="secondary">
@@ -112,29 +113,43 @@ export default async function QuotationPage({ params, searchParams }: PageProps<
               </ConfirmSubmit>
             </form>
           )}
+          {canEdit && (q.status === "sent" || q.status === "negotiation") && (
+            <AcceptDialog
+              quoteId={id}
+              grandTotal={Number(q.grand_total)}
+              managers={managers}
+              financiers={(financiers ?? []).map((f) => ({ value: f.id, label: f.name }))}
+              firstInstalment={inst[0] ? Number(inst[0].amount) : 0}
+              defaultOpen={sp.accept === "1"}
+            />
+          )}
           {canEdit && q.status === "sent" && (
-            <>
-              <AcceptDialog
-                quoteId={id}
-                grandTotal={Number(q.grand_total)}
-                managers={managers}
-                financiers={(financiers ?? []).map((f) => ({ value: f.id, label: f.name }))}
-                firstInstalment={inst[0] ? Number(inst[0].amount) : 0}
-              />
-              <form action={rejectQuotation} className="flex gap-1">
-                <input type="hidden" name="id" value={id} />
-                <input name="reason" placeholder="Reject reason" className="input h-8 w-36 py-0" />
-                <ConfirmSubmit message="Mark as rejected by the customer?" variant="secondary">
-                  Reject
-                </ConfirmSubmit>
-              </form>
-            </>
+            <form action={markNegotiation}>
+              <input type="hidden" name="id" value={id} />
+              <ConfirmSubmit message="Mark this quotation as under negotiation?" variant="secondary">
+                Mark negotiation
+              </ConfirmSubmit>
+            </form>
           )}
         </div>
       </div>
 
+      {canEdit && ["sent", "negotiation", "pending_approval", "expired"].includes(q.status) && (
+        <form action={closeQuotation} className="card mb-5 flex flex-wrap items-center gap-2 px-5 py-3 text-[13px]">
+          <input type="hidden" name="id" value={id} />
+          <span className="text-subtle">Customer not going ahead?</span>
+          <select name="outcome" className="input h-8 w-28 py-0" defaultValue="lost">
+            <option value="lost">Lost</option>
+            <option value="junk">Junk</option>
+          </select>
+          <input name="reason" placeholder="Reason (needed for Lost)" className="input h-8 w-64 py-0" />
+          <ConfirmSubmit message="Close this quotation? The lead will also be closed if it has no other open quotation." variant="secondary">
+            Close quotation
+          </ConfirmSubmit>
+        </form>
+      )}
       {q.status === "pending_approval" && !user.isAdmin && <Alert tone="amber">Waiting for Owner approval because the discount is above the limit.</Alert>}
-      {q.rejected_reason && <Alert>Rejected: {q.rejected_reason}</Alert>}
+      {q.rejected_reason && <Alert>Lost: {q.rejected_reason}</Alert>}
 
       <div className="grid gap-5 xl:grid-cols-3">
         <div className="space-y-5 xl:col-span-2">

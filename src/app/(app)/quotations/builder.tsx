@@ -47,13 +47,13 @@ export function QuoteBuilder({
   const [error, setError] = useState<string | null>(null);
   const validity = ctx.settings.quote_validity_days ?? 15;
 
-  const [kwp, setKwp] = useState(initial?.kwp ?? ctx.bom?.kwp ?? 3);
+  const [kwp, setKwp] = useState(initial?.kwp ?? ctx.bom?.kwp ?? ctx.fallbackKwp ?? 3);
   const [systemType, setSystemType] = useState(initial?.systemType ?? ctx.bom?.system_type ?? "on_grid");
   const [validUntil, setValidUntil] = useState(() => initial?.validUntil ?? new Date(Date.now() + validity * 86400000 + 5.5 * 3600000).toISOString().slice(0, 10));
   const [siteAddress, setSiteAddress] = useState(
     initial?.siteAddress ?? [ctx.lead.address, ctx.lead.city, ctx.lead.pin].filter(Boolean).join(", "),
   );
-  const [packagePricing, setPackagePricing] = useState(initial?.packagePricing ?? false);
+  const [packagePricing, setPackagePricing] = useState(initial?.packagePricing ?? true);
   const [format, setFormat] = useState(
     initial?.format ?? (ctx.lead.segment !== "residential" ? "ci_boq" : (ctx.bom?.is_dcr ?? true) ? "pm_surya_ghar" : "residential_no_subsidy"),
   );
@@ -143,13 +143,38 @@ export function QuoteBuilder({
               ))}
             </select>
             <label className="mt-1 flex items-center gap-2 text-[12px] text-subtle">
-              <input type="checkbox" checked={packagePricing} onChange={(e) => setPackagePricing(e.target.checked)} /> Hide item prices (package price)
+              <input type="checkbox" checked={!packagePricing} onChange={(e) => setPackagePricing(!e.target.checked)} /> Show item prices in the PDF (rate, GST, amount)
             </label>
           </Field>
           <Field label="Site address" className="md:col-span-4">
             <input value={siteAddress} onChange={(e) => setSiteAddress(e.target.value)} className="input" />
           </Field>
-          {!ctx.bom && <p className="text-[13px] text-warning md:col-span-4">No BOM for this lead yet. Add lines by hand, use the per-kW price, or build the BOM from the survey first.</p>}
+          {ctx.bomSource?.kind === "bom" && !initial && (
+            <p className="text-[13px] text-success md:col-span-4">Items, makes and quantities are filled from the saved BOM ({ctx.bom?.kwp} kWp). Only check the rates.</p>
+          )}
+          {ctx.bomSource?.kind === "template" && !initial && (
+            <p className="text-[13px] text-warning md:col-span-4">
+              No BOM saved for this lead yet, so items are filled from the BOM template &quot;{ctx.bomSource.name}&quot; for {ctx.bomSource.kwp} kWp. Save the BOM from the survey to use the exact items.
+            </p>
+          )}
+          {!ctx.bomSource && <p className="text-[13px] text-warning md:col-span-4">No BOM for this lead yet. Add lines by hand, use the per-kW price, or build the BOM from the survey first.</p>}
+          {initial && ctx.bomSource?.kind === "bom" && (
+            <div className="md:col-span-4">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  if (window.confirm("Replace the item lines with the latest saved BOM?")) {
+                    setLines(ctx.bomLines);
+                    if (ctx.bom) setKwp(ctx.bom.kwp);
+                  }
+                }}
+              >
+                Load items from BOM ({ctx.bom?.kwp} kWp)
+              </Button>
+            </div>
+          )}
           <div className="md:col-span-4">
             <Button
               type="button"

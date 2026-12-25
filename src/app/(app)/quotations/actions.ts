@@ -159,12 +159,25 @@ export async function approveQuotation(formData: FormData) {
   if (err) redirect(`/quotations/${id}?error=${encodeURIComponent(err)}`);
 }
 
-export async function rejectQuotation(formData: FormData) {
+export async function markNegotiation(formData: FormData) {
   await getCurrentUser();
   const id = String(formData.get("id"));
-  const reason = String(formData.get("reason") ?? "").trim() || null;
-  const err = await setStatus(id, { status: "rejected", rejected_reason: reason });
+  const err = await setStatus(id, { status: "negotiation" });
   if (err) redirect(`/quotations/${id}?error=${encodeURIComponent(err)}`);
+}
+
+/** Close a sent / negotiation quotation as Lost or Junk (the lead follows). */
+export async function closeQuotation(formData: FormData) {
+  await getCurrentUser();
+  const id = String(formData.get("id"));
+  const outcome = String(formData.get("outcome") ?? "lost");
+  const reason = String(formData.get("reason") ?? "").trim() || null;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("close_quotation", { p_quote: id, p_outcome: outcome, p_reason: reason });
+  revalidatePath(`/quotations/${id}`);
+  revalidatePath("/quotations");
+  revalidatePath("/leads");
+  if (error) redirect(`/quotations/${id}?error=${encodeURIComponent(dbError(error.message))}`);
 }
 
 export async function reviseQuotation(formData: FormData) {

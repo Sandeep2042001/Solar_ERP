@@ -62,6 +62,14 @@ export async function saveSurvey(_prev: Res, formData: FormData): Promise<Res> {
   }
   revalidatePath(`/surveys/${id}`);
   revalidatePath("/surveys");
+  if (complete) {
+    // Next step after the survey is the BOM; it feeds the quotation automatically.
+    const { data: sv } = await supabase.from("surveys").select("lead_id").eq("id", id).single();
+    const { data: bom } = sv
+      ? await supabase.from("boms").select("id").eq("lead_id", sv.lead_id).eq("is_deleted", false).limit(1).maybeSingle()
+      : { data: null };
+    if (!bom) redirect(`/surveys/${id}/bom?from=survey`);
+  }
   return { ok: complete ? "Survey completed." : "Saved." };
 }
 
